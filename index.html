@@ -313,7 +313,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 window.scrollTo({top:0,behavior:smooth&&!reduce?"smooth":"instant"});
 if(h!="luyen-tap")stopMic()}
 // ===== MICRO =====
-let mm="tuner",mc="Am",ctx=null,stream=null,an=null,timer=null,chroma=new Float32Array(12),noiseFloor=.002,lastRms=0,chordCaptureUntil=0,chordFrames=0;
+let mm="tuner",mc="Am",ctx=null,stream=null,an=null,timer=null,chroma=new Float32Array(12),noiseFloor=.002,lastRms=0,chordCaptureUntil=0,chordFrames=0,chordSuccessPlayed=false;
 const LET=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],SOL=["Đô","Đô♯","Rê","Rê♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"],OPEN=[40,45,50,55,59,64];
 const TG=[[82.41,"Dây 6 · Mi"],[110,"Dây 5 · La"],[146.83,"Dây 4 · Rê"],[196,"Dây 3 · Sol"],[246.94,"Dây 2 · Si"],[329.63,"Dây 1 · Mi"]];
 function chordPcs(n){return [...new Set(CH[n].f.map((f,i)=>f<0?-1:(OPEN[i]+f)%12).filter(x=>x>=0))]}
@@ -363,7 +363,7 @@ $("#nd").style.left=(50+Math.max(-50,Math.min(50,bc))*.9)+"%";
 $("#th").textContent=Math.abs(bc)<5?"Dây đã đúng tông!":bc<0?"Dây hơi thấp: siết chốt thật chậm để tăng cao độ.":"Dây hơi cao: nới chốt thật chậm để hạ cao độ.";
 }
 // Chấm điểm nốt theo tần số cơ bản và các họa âm, thay vì làm tròn từng bin FFT thành nốt.
-function tick2(){
+function playCorrectSound(){\nif(!ctx||chordSuccessPlayed)return;chordSuccessPlayed=true;\ntry{const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime;osc.type="sine";osc.frequency.setValueAtTime(880,t);osc.frequency.exponentialRampToValueAtTime(1320,t+.09);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.16,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.24);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+.25)}catch(e){}\n}\nfunction tick2(){
 if(!an||!$("#ch"))return;
 const out=$("#ch"),wave=new Float32Array(an.fftSize);an.getFloatTimeDomainData(wave);
 let sum=0;for(let i=0;i<wave.length;i++)sum+=wave[i]*wave[i];
@@ -372,7 +372,7 @@ const rms=Math.sqrt(sum/wave.length),now=performance.now();
 if(rms<Math.max(.008,noiseFloor*2.8)){
 noiseFloor=noiseFloor*.96+rms*.04;
 lastRms=rms;
-if(now>chordCaptureUntil){chordFrames=0;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc);out.textContent="Đang chờ tiếng đàn… Hãy gảy/quạt hợp âm một lần rõ ràng."; }
+if(now>chordCaptureUntil){chordFrames=0;chordSuccessPlayed=false;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc);out.textContent="Đang chờ tiếng đàn… Hãy gảy/quạt hợp âm một lần rõ ràng."; }
 return;
 }
 const attack=rms>Math.max(.014,noiseFloor*4.2)&&rms>Math.max(lastRms*1.28,noiseFloor*4.2);
@@ -409,13 +409,13 @@ const missing=P.filter(p=>!lit.has(p));
 const extras=LET.filter((_,p)=>!P.includes(p)&&chroma[p]>.62);
 if(missing.length)out.textContent="Chưa xác nhận đủ nốt "+missing.map(p=>LET[p]).join(", ")+". Giữ hợp âm và quạt/gảy lại rõ từng dây.";
 else if(extras.length)out.textContent="Có tín hiệu ngoài hợp âm ("+extras.join(", ")+"). Có thể tạp âm hoặc dây không thuộc hợp âm đang vang.";
-else out.textContent="Đã nhận diện được các nốt "+P.map(p=>LET[p]).join(", ")+" của "+mc+".";
+else {out.innerHTML='<span style="display:inline-flex;align-items:center;gap:9px;color:#16834a;font-weight:750"><span aria-hidden="true" style="display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#dcfce7;color:#16834a;font-size:18px">✓</span> Chính xác! Bạn đã đánh đúng hợp âm '+mc+' 🎉</span>';playCorrectSound();}
 }
 
 document.addEventListener("click",e=>{const t=e.target;
 if(t.closest("#micSeg")&&t.dataset.m){stopMic();mm=t.dataset.m;micRender()}
 if(t.id=="mgo"){timer?stopMic():startMic()}});
-document.addEventListener("change",e=>{if(e.target.id=="mcs"){mc=e.target.value;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc);$("#micFingering").innerHTML=micFingeringHTML(mc);const status=$("#ch");if(status)status.textContent="Đang luyện hợp âm "+mc+". Bấm theo sơ đồ bên phải rồi quạt một lần thật rõ."}});
+document.addEventListener("change",e=>{if(e.target.id=="mcs"){mc=e.target.value;chordSuccessPlayed=false;chordFrames=0;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc);$("#micFingering").innerHTML=micFingeringHTML(mc);const status=$("#ch");if(status)status.textContent="Đang luyện hợp âm "+mc+". Bấm theo sơ đồ bên phải rồi quạt một lần thật rõ."}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMic()});
 micRender();
 addEventListener("hashchange",()=>route(true));renderStyle();route();
