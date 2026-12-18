@@ -289,6 +289,17 @@ ${strumRow(STRUM[ps])}<p class="mute">${STRUM[ps].t}</p>
 <div class="card"><h3>Vibrato – rung nốt</h3><p>Giữ nốt đang bấm và rung nhẹ ngón tay theo chiều ngang dây để cao độ dao động tinh tế. Bắt đầu chậm, biên độ nhỏ.</p></div>
 <div class="card"><h3>Harmonics – âm bồi</h3><p>Chạm rất nhẹ vào dây ngay phía trên phím 12 (không bấm xuống), gảy dây rồi nhấc ngón chạm ra ngay. Âm thanh vang, trong và cao.</p></div>
 <p class="mute">Gợi ý luyện tập: học quạt xuống/lên và Ballad trước; sau đó thêm chặt, rồi mới luyện Funk, slide, hammer-on và pull-off. Mỗi kỹ thuật nên tập chậm, rõ tiếng rồi mới tăng tốc.</p></ol>`}
+function tabGuide(n,p){
+const f=CH[n].f,bs=6-f.findIndex(v=>v>=0),labels={B:"ngón cái (p)",3:"ngón trỏ (i)",2:"ngón giữa (m)",1:"ngón áp út (a)"};
+const names={1:"dây 1 (Mi cao)",2:"dây 2 (Si)",3:"dây 3 (Sol)",4:"dây 4 (Rê)",5:"dây 5 (La)",6:"dây 6 (Mi trầm)"};
+const items=p.s.map((finger,i)=>{const string=finger==="B"?bs:finger, fret=f[6-string], note=fret===0?"dây buông (không bấm)":("bấm phím "+fret);return {count:p.c[i]||String(i+1),finger, string, note}});
+return `<div class="card" style="height:100%"><h3>Nhìn tab và gảy như thế nào?</h3>
+<p><b>Đọc từ trái sang phải.</b> Mỗi con số nằm trên một dòng là một lần gảy đúng dây đó. Dòng trên cùng là dây mảnh nhất; dòng dưới cùng là dây dày nhất.</p>
+<p><b>Con số trên dây là số phím cần bấm:</b> 0 = gảy dây buông; 1 = bấm phím 1; 2 = bấm phím 2… Dấu | là vạch ngăn ô nhịp.</p>
+<div style="display:grid;gap:9px;margin:12px 0">${items.map((it,i)=>`<div style="display:flex;gap:10px;align-items:flex-start"><span class="tag" style="min-width:34px;text-align:center">${it.count}</span><div><b>${labels[it.finger]||"ngón tay"} – ${names[it.string]}</b><div class="mute" style="font-size:.9rem">${it.note}. Gảy một lần rồi chuyển sang bước kế tiếp.</div></div></div>`).join("")}</div>
+<p><b>Cách tập:</b> Bấm hợp âm ${n} và giữ nguyên tay trái. Tay phải gảy lần lượt theo từng bước trên, mỗi lần chỉ gảy một dây, không quét nhiều dây cùng lúc. Lặp lại từ đầu khi đến hết ô nhịp.</p>
+<p class="mute">Mẹo: gảy thật chậm trước. Để tiếng các nốt vang đều, không vội chuyển ngón và không nhấc tay trái khỏi hợp âm.</p></div>`;
+}
 function fp(){const p=FP[pf],c=CH[pc];
 return `<h2>Fingerpicking là gì?</h2><p>Thay vì quạt cả dây, bạn dùng từng ngón tay gảy từng dây một, tạo ra tiếng rải êm như đàn hạc. Mỗi ngón phụ trách một dây cố định.</p>
 <div class="card"><h3>Ngón tay nào gảy dây nào</h3><dl>
@@ -300,7 +311,7 @@ return `<h2>Fingerpicking là gì?</h2><p>Thay vì quạt cả dây, bạn dùng
 <li>Cột nào có số ở dòng nào thì gảy đúng dây đó. Dưới tab là dòng đếm nhịp và dòng chỉ ngón tay.</li></ol></div>
 <div class="card"><h3>Thử ngay</h3><div class="chips">${sel("qc",Object.keys(CH).map(k=>[k,"Hợp âm "+k]),pc)}</div>
 <div class="chips" id="fpp">${FP.map((s,i)=>`<button data-i="${i}" aria-pressed="${i==pf}">${s.n}</button>`).join("")}</div>
-<p class="mute">${p.t}</p><pre>${tab(pc,p)}</pre><p>Bấm hợp âm <b>${pc}</b> rồi gảy lần lượt theo tab, lặp lại hai ô nhịp.</p></div>`}
+<p class="mute">${p.t}</p><div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:14px;align-items:stretch"><div class="card" style="min-width:0"><h3>Tab luyện tập</h3><pre style="margin:0;white-space:pre;overflow-x:auto">${tab(pc,p)}</pre></div>${tabGuide(pc,p)}</div><style>@media(max-width:760px){#styleBody .card>div[style*="grid-template-columns:minmax"]{grid-template-columns:1fr!important}}</style></div>`}
 function renderStyle(){$("#styleBody").innerHTML=st=="quat"?quat():fp();
 document.querySelectorAll("#styleSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.st==st))}
 // ===== BÀI HÁT =====
