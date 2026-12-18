@@ -3,168 +3,198 @@
 <head>
 <meta charset="utf-8">
 <title>Học guitar đệm hát</title>
-<meta name="claude:search" content="Website học guitar đệm hát bằng tiếng Việt cho người mới. Có bốn mục: nhạc lý cơ bản, cách đánh (quạt chả và fingerpicking có hướng dẫn đọc tab), thư viện hợp âm có sơ đồ bấm, và danh sách bài hát nước ngoài kèm kiểu đánh. Giao diện sáng tối, màu xanh thông và vàng đồng.">
+<meta name="description" content="Website học guitar đệm hát bằng tiếng Việt cho người mới: nhạc lý cơ bản, quạt chả, fingerpicking, thư viện hợp âm và bài hát.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎸</text></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Bricolage+Grotesque:wght@600;800&display=swap">
 <style>
-:root{--bg:#eef1ec;--panel:#fff;--ink:#16231f;--mute:#5b6a64;--line:#d3dad4;--pine:#2f5d50;--brass:#b8862b;--soft:#e2e9e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11191a;--panel:#192325;--ink:#e6ebe5;--mute:#9aaaa2;--line:#2b3a3c;--pine:#6fb59f;--brass:#d9a840;--soft:#213033;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#11191a;--panel:#192325;--ink:#e6ebe5;--mute:#9aaaa2;--line:#2b3a3c;--pine:#6fb59f;--brass:#d9a840;--soft:#213033;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+/* ===== MÀU SẮC (sáng / tối) ===== */
+:root{--bg:#f4f6f2;--panel:#fff;--ink:#172720;--mute:#5f6f67;--line:#e1e8e1;--pine:#245b49;--onpine:#fff;--brass:#c4933c;--soft:#eaf0e9;--shadow:0 12px 34px rgba(28,57,43,.07);--shadow-hover:0 18px 42px rgba(28,57,43,.13);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101918;--panel:#192522;--ink:#edf3ed;--mute:#a0b1a7;--line:#2d4038;--pine:#78b99b;--onpine:#0f1f1a;--brass:#e0b65f;--soft:#22332d;--shadow:0 12px 34px rgba(0,0,0,.18);--shadow-hover:0 18px 42px rgba(0,0,0,.28);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101918;--panel:#192522;--ink:#edf3ed;--mute:#a0b1a7;--line:#2d4038;--pine:#78b99b;--onpine:#0f1f1a;--brass:#e0b65f;--soft:#22332d;--shadow:0 12px 34px rgba(0,0,0,.18);--shadow-hover:0 18px 42px rgba(0,0,0,.28);color-scheme:dark}
+
+/* ===== NỀN TẢNG ===== */
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Be Vietnam Pro",system-ui,sans-serif}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:hidden}
 h1,h2,h3{font-family:"Bricolage Grotesque","Be Vietnam Pro",sans-serif;line-height:1.2;margin:0 0 .5em}
-h1{font-size:2.2rem;font-weight:800}h2{font-size:1.5rem;font-weight:800;margin-top:1.6em}h3{font-size:1.1rem;font-weight:600}
-p{margin:.4em 0 .8em;max-width:68ch}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar{max-width:1000px;margin:auto;padding:10px 16px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.logo{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;margin-right:auto;font-size:1.15rem}
-nav button,.seg button,.chips button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 14px;border-radius:8px;cursor:pointer}
-nav button[aria-current=true],.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:var(--bg);font-weight:700}
-button:focus-visible,select:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
-main{max-width:1000px;margin:auto;padding:24px 16px 60px}
-section{display:none}section.on{display:block}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+h1{font-size:clamp(1.7rem,4vw,2.8rem);font-weight:800;letter-spacing:-.05em;margin-bottom:.3em}
+h2{font-size:clamp(1.3rem,2.5vw,1.55rem);font-weight:800;letter-spacing:-.035em;margin:1.9em 0 .65em}
+h3{font-size:1.08rem;font-weight:600;letter-spacing:-.02em}
+p{margin:.4em 0 .8em;max-width:68ch;color:var(--mute);overflow-wrap:anywhere}
+b{color:var(--ink)}
+code{background:var(--soft);padding:1px 6px;border-radius:5px;font-size:.9em}
 .mute{color:var(--mute)}
-.strings{margin:18px 0}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s,border-color .15s}
+button:active{transform:scale(.98)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+.eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--brass)}
+
+/* ===== KHUNG TRANG + MENU ===== */
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar{max-width:1120px;margin:auto;padding:12px 22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logo{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.25rem;letter-spacing:-.04em;color:var(--pine);margin-right:auto}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+nav button{border:1px solid transparent;background:transparent;padding:9px 14px;border-radius:999px;font-size:.88rem;font-weight:600}
+nav button i{display:none;font-style:normal}
+nav button:hover{background:var(--soft);border-color:var(--line)}
+nav button[aria-current=true]{background:var(--pine);color:var(--onpine);border-color:var(--pine)}
+nav .sm{display:none}
+main{max-width:1120px;margin:auto;padding:32px 22px 72px}
+section{display:none}
+section.on{display:block;animation:fadeIn .3s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ===== THÀNH PHẦN CHUNG ===== */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin:16px 0;box-shadow:var(--shadow);min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.grid>.card{margin:0}
+.strings.card{box-shadow:none;background:var(--soft);border:0}
 .str{display:flex;align-items:center;gap:14px;padding:5px 0}
 .str span{width:150px;flex:none;font-size:.92rem}
-.str i{flex:1;background:linear-gradient(var(--brass),var(--brass));display:block;border-radius:3px}
+.str i{flex:1;background:var(--brass);display:block;border-radius:3px}
 .seg,.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-select{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
-.strum{display:grid;grid-template-columns:repeat(8,minmax(34px,1fr));gap:4px;margin:12px 0;max-width:560px}
-.strum div{text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px 0;background:var(--panel)}
-.strum b{display:block;font-size:1.5rem;line-height:1.2}
+.seg button,.chips button{border:1px solid var(--line);background:var(--panel);padding:9px 16px;border-radius:999px;font-size:.9rem;font-weight:600}
+.seg button:hover,.chips button:hover{border-color:var(--pine)}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:var(--onpine);font-weight:700}
+select{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.strum{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:12px 0;max-width:560px}
+.strum div{text-align:center;border-radius:10px;padding:9px 0;background:var(--soft)}
+.strum b{display:block;font-size:1.6rem;line-height:1.2}
 .strum small{color:var(--mute)}
 .strum .d b{color:var(--pine)}.strum .u b{color:var(--brass)}.strum .x{opacity:.45}
-pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:12px 14px;border-radius:8px;overflow-x:auto;margin:10px 0;max-width:100%}
-.chord{text-align:center}.chord svg{width:120px;height:auto}
-.chord .nm{font:800 1.3rem "Bricolage Grotesque",sans-serif}
+pre{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--line);padding:14px 16px;border-radius:12px;overflow-x:auto;margin:10px 0;max-width:100%;-webkit-overflow-scrolling:touch}
+.chord{text-align:center}
+.chord svg{width:100%;max-width:130px;height:auto}
+.chord .nm{font:800 1.4rem "Bricolage Grotesque",sans-serif;color:var(--pine)}
 .chord p{font-size:.88rem;margin:.2em auto;text-align:left}
-.steps{padding-left:1.2em;max-width:68ch}.steps li{margin:.4em 0}
-.tag{display:inline-block;font-size:.8rem;padding:1px 9px;border-radius:99px;background:var(--soft);margin-right:6px}
+.steps{padding-left:1.2em;max-width:68ch}
+.steps li{margin:.55em 0;color:var(--mute)}
+.tag{display:inline-block;font-size:.8rem;padding:4px 11px;border-radius:99px;background:var(--soft);color:var(--pine);font-weight:700;margin-right:6px}
 .prog{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.prog span{background:var(--pine);color:var(--bg);font-weight:700;border-radius:6px;padding:4px 12px}
-.song{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;max-width:560px}dt{font-weight:700}dd{margin:0}
+.prog span{background:var(--pine);color:var(--onpine);font-weight:700;border-radius:9px;padding:6px 14px}
+.song{cursor:pointer;text-align:left;width:100%;position:relative;overflow:hidden;border-radius:16px;background:var(--panel)}
+.song:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brass)}
+.song:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--pine)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;max-width:560px;margin:0}
+dt{font-weight:700}dd{margin:0;color:var(--mute)}
 svg text{fill:var(--ink)}svg .l{stroke:var(--ink)}svg .dot{fill:var(--pine)}
-nav{display:flex;gap:6px;flex-wrap:wrap}nav button i{display:none;font-style:normal}nav .sm{display:none}
+.go{font-weight:700;background:var(--brass);color:#16231f;border:0;border-radius:999px;padding:12px 24px;min-height:46px;box-shadow:0 7px 18px color-mix(in srgb,var(--brass) 24%,transparent)}
+.go:hover{transform:translateY(-2px)}
+
+/* ===== TRANG CHỦ ===== */
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.35fr .65fr;gap:24px;align-items:center;padding:clamp(24px,4vw,42px);margin:0 0 26px;border-radius:24px;background:linear-gradient(125deg,#173f33 0%,#245b49 58%,#39745b 100%);box-shadow:0 18px 44px rgba(24,68,49,.2)}
+.hero:after{content:"";position:absolute;z-index:-1;width:360px;height:360px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-90px;top:-145px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025)}
+.hero h1{max-width:650px;font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.08;color:#fff;margin:10px 0 14px}
+.hero p{max-width:570px;color:rgba(255,255,255,.82);font-size:1rem}
+.hero .eyebrow{color:#e8c77f}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero-btn{font-weight:700;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:12px 20px;min-height:46px}
+.hero-btn.primary{background:#d6ad5d;border-color:#d6ad5d;color:#1a3025}
+.hero-mark{font-size:clamp(5rem,12vw,9rem);text-align:center;transform:rotate(-9deg);filter:drop-shadow(0 12px 14px rgba(0,0,0,.2))}
+.feature-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 30px}
+.feature-tile{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.f-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--soft);font-size:1.2rem}
+.feature-tile b{display:block;font-size:.9rem}
+.feature-tile small{display:block;color:var(--mute);font-size:.78rem}
+
+/* ===== TAB & ĐIỀU KHIỂN ===== */
+.flex-card{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+.try-row{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.fp-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:14px;align-items:stretch}
+.fp-grid>.card{margin:0}
+
+/* ===== MICRO ===== */
 .big{font:800 4rem/1 "Bricolage Grotesque",sans-serif;text-align:center;margin:10px 0}
 .meter{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--soft) 0 45%,var(--pine) 45% 55%,var(--soft) 55%);margin:18px 0}
 .meter b{position:absolute;top:-5px;left:50%;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:var(--brass);transition:left .12s}
-.go{font:inherit;font-weight:700;background:var(--brass);color:#16231f;border:0;border-radius:10px;padding:12px 22px;cursor:pointer;min-height:48px}
-.nt{padding:6px 14px;border:1px solid var(--line);border-radius:8px;font-weight:700}.nt.on{background:var(--pine);color:var(--bg);border-color:var(--pine)}
-@media (max-width:640px){
-header .bar{padding:8px 14px}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));gap:2px;flex-wrap:nowrap}
-nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 2px;min-height:52px;border-radius:10px}
-nav button i{display:block;font-size:20px;line-height:1}nav .lg{display:none}nav .sm{display:inline}
-nav button[aria-current=true]{background:var(--soft);color:var(--pine);border:0}
-main{padding:18px 14px calc(96px + env(safe-area-inset-bottom,0px))}
-h1{font-size:1.65rem}h2{font-size:1.3rem}.card{padding:14px}
-.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#songGrid{grid-template-columns:1fr}
-.str span{width:112px;font-size:.85rem}
-.strum{gap:3px}.strum b{font-size:1.25rem}
-pre{font-size:11.5px;padding:10px}
-select,.seg button,.chips button{min-height:44px;font-size:16px}.seg button{flex:1}
-.chord svg{width:104px}dl{grid-template-columns:1fr}dt{margin-top:6px}.big{font-size:3.2rem}}
-
-/* ===== MODERN GUITAR UI REFRESH ===== */
-:root{--bg:#f4f6f2;--panel:#fff;--ink:#172720;--mute:#68776f;--line:#e1e8e1;--pine:#245b49;--brass:#c4933c;--soft:#eaf0e9;--shadow:0 12px 34px rgba(28,57,43,.07);--shadow-hover:0 18px 42px rgba(28,57,43,.13)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101918;--panel:#192522;--ink:#edf3ed;--mute:#a0b1a7;--line:#2d4038;--pine:#78b99b;--brass:#e0b65f;--soft:#22332d;--shadow:0 12px 34px rgba(0,0,0,.18);--shadow-hover:0 18px 42px rgba(0,0,0,.28)}}
-:root[data-theme="dark"]{--bg:#101918;--panel:#192522;--ink:#edf3ed;--mute:#a0b1a7;--line:#2d4038;--pine:#78b99b;--brass:#e0b65f;--soft:#22332d;--shadow:0 12px 34px rgba(0,0,0,.18);--shadow-hover:0 18px 42px rgba(0,0,0,.28)}
-body{font-size:15px;line-height:1.7;letter-spacing:-.01em}
-header{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
-.bar{max-width:1120px;padding:13px 22px;gap:10px}
-.logo{font-size:1.25rem;letter-spacing:-.04em;color:var(--pine)}
-nav{gap:5px}
-nav button{border:1px solid transparent;background:transparent;padding:9px 13px;border-radius:999px;font-size:.88rem;font-weight:600;transition:background .2s,border-color .2s,transform .2s}
-nav button:hover{background:var(--soft);border-color:var(--line);transform:translateY(-1px)}
-nav button[aria-current=true]{background:var(--pine);color:#fff;border-color:var(--pine);box-shadow:0 5px 14px color-mix(in srgb,var(--pine) 22%,transparent)}
-main{max-width:1120px;padding:34px 22px 72px}
-section.on{animation:sectionIn .35s ease both}
-@keyframes sectionIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-h1{font-size:clamp(2rem,4vw,2.8rem);letter-spacing:-.055em;margin-bottom:.3em}
-h2{font-size:1.55rem;letter-spacing:-.035em;margin-top:2em;margin-bottom:.65em}
-h3{letter-spacing:-.025em}
-p{color:var(--mute)}
-.card{border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin:16px 0;box-shadow:var(--shadow);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
-.card:hover{border-color:color-mix(in srgb,var(--pine) 30%,var(--line))}
-.grid{gap:16px}
-button{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
-button:active{transform:scale(.98)}
-nav button:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
-.seg button,.chips button{border-radius:999px;padding:9px 16px;font-size:.9rem;font-weight:600}
-.seg button:hover,.chips button:hover{border-color:var(--pine);transform:translateY(-1px)}
-.strum div{border-radius:10px;padding:9px 0;background:var(--soft);border-color:transparent}
-.strum b{font-size:1.65rem}
-.strum .d b{color:var(--pine)}.strum .u b{color:var(--brass)}
-pre{border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:13px}
-.tag{padding:4px 11px;background:var(--soft);color:var(--pine);font-weight:700}
-.prog span{border-radius:9px;padding:7px 15px;box-shadow:0 3px 8px rgba(0,0,0,.08)}
-.go{border-radius:999px;padding:13px 24px;box-shadow:0 7px 18px color-mix(in srgb,var(--brass) 24%,transparent);transition:transform .2s,box-shadow .2s}
-.go:hover{transform:translateY(-2px);box-shadow:0 11px 24px color-mix(in srgb,var(--brass) 32%,transparent)}
-.chord svg{max-width:130px}
-.chord .nm{color:var(--pine);font-size:1.4rem}
-.song{border-radius:16px;text-align:left;position:relative;overflow:hidden}
-.song:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brass);opacity:.8}
-.song:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:color-mix(in srgb,var(--pine) 40%,var(--line))}
-.strings.card{box-shadow:none;background:var(--soft);border:0}
-.steps li{padding-left:4px;margin:.65em 0;color:var(--mute)}
-dl{gap:8px 18px}dt{color:var(--ink)}dd{color:var(--mute)}
-.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.35fr .65fr;gap:24px;align-items:center;padding:clamp(24px,4vw,42px);margin:0 0 30px;border-radius:24px;background:linear-gradient(125deg,#173f33 0%,#245b49 58%,#39745b 100%);color:#fff;box-shadow:0 18px 44px rgba(24,68,49,.2)}
-.hero:after{content:"";position:absolute;z-index:-1;width:360px;height:360px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-90px;top:-145px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025)}
-.hero h1{max-width:650px;font-size:clamp(2.2rem,5vw,3.7rem);line-height:1.05;color:#fff;margin:10px 0 14px}
-.hero p{max-width:570px;color:rgba(255,255,255,.78);font-size:1rem}
-.hero .eyebrow{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#e8c77f}
-.hero .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.hero .hero-btn{font:inherit;font-weight:700;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:11px 18px;cursor:pointer}
-.hero .hero-btn.primary{background:#d6ad5d;border-color:#d6ad5d;color:#1a3025}
-.hero .hero-mark{font-size:clamp(5rem,12vw,9rem);text-align:center;filter:drop-shadow(0 12px 14px rgba(0,0,0,.2));transform:rotate(-9deg)}
-.feature-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 30px}
-.feature-tile{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
-.feature-tile .f-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--soft);font-size:1.2rem}
-.feature-tile b{display:block;font-size:.9rem}.feature-tile small{display:block;color:var(--mute);font-size:.76rem}
-@media(max-width:760px){.bar{padding:10px 14px}.logo{font-size:1.05rem}main{padding:22px 14px 100px}.hero{grid-template-columns:1fr;padding:26px 22px;border-radius:19px}.hero .hero-mark{display:none}.feature-strip{grid-template-columns:1fr;gap:8px}.feature-tile{padding:11px 13px}.card{padding:17px;border-radius:15px}.grid{gap:11px}h2{margin-top:1.6em}}
-@media(max-width:640px){nav{background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 -8px 24px rgba(20,45,32,.08)}nav button{border-radius:10px}nav button[aria-current=true]{background:var(--soft);color:var(--pine)}main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-
-
-/* Smooth and accessible section navigation */
-html{scroll-behavior:smooth}
-section{display:none;opacity:0;transform:translateY(8px)}
-section.on{display:block;opacity:1;transform:translateY(0);animation:sectionIn .32s cubic-bezier(.2,.7,.25,1) both}
-nav button[aria-current=true]{transition:background .22s ease,color .22s ease,box-shadow .22s ease}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}section.on{animation:none}}
-/* Chord practice: controls on the left, visual fingering guide on the right */
+.nt{padding:6px 14px;border:1px solid var(--line);border-radius:8px;font-weight:700}
+.nt.on{background:var(--pine);color:var(--onpine);border-color:var(--pine)}
 .mic-check-layout{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(300px,1.15fr);gap:26px;align-items:stretch}
 .mic-check-controls{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .mic-fingering{min-width:0;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;justify-content:center}
 .mic-fingering-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .mic-fingering .chord{display:flex;flex-direction:column;align-items:center;margin:8px auto}
-.mic-fingering .chord svg{width:min(100%,190px);height:auto}
-.mic-fingering .nm{font-size:1.5rem}
+.mic-fingering .chord svg{width:min(100%,190px)}
 .mic-fingering p{margin:5px 0}
-.mic-fingering .finger-note{padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
-.mic-fingering .finger-note b{color:var(--pine)}
-@media(max-width:700px){.mic-check-layout{grid-template-columns:1fr;gap:16px}.mic-fingering{padding:16px}.mic-fingering .chord svg{width:150px}}
+.finger-note{padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.finger-note b{color:var(--pine)}
 
+/* ===== MÁY TÍNH BẢNG ===== */
+@media(max-width:900px){
+.hero{grid-template-columns:1.2fr .8fr}
+.mic-check-layout{gap:16px}
+}
 
+/* ===== ĐIỆN THOẠI ===== */
+@media(max-width:760px){
+.hero{grid-template-columns:1fr;padding:26px 20px;border-radius:19px;margin-bottom:18px}
+.hero-mark{display:none}
+.hero-actions{display:grid;grid-template-columns:1fr}
+.hero-btn{width:100%}
+.feature-strip{grid-template-columns:1fr;gap:8px}
+.fp-grid,.mic-check-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+body{line-height:1.65}
+header{background:var(--bg)}               /* không dùng backdrop-filter để menu fixed bám đúng đáy màn hình */
+.bar{padding:10px 14px;min-height:52px}
+.logo{font-size:1.05rem}
+main{padding:18px 12px calc(104px + env(safe-area-inset-bottom,0px))}
+.card{padding:15px;margin:12px 0;border-radius:15px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#songGrid{grid-template-columns:minmax(0,1fr)}
+.str{gap:9px}.str span{width:104px;font-size:.85rem}
+.strum{gap:2px}.strum b{font-size:1.15rem}
+pre{font-size:12px;padding:10px 12px}
+select,.seg button,.chips button{min-height:44px;font-size:16px}
+.seg button{flex:1;min-width:0;padding:9px 11px}
+dl{grid-template-columns:minmax(0,1fr);gap:2px}dt{margin-top:8px}
+.chord svg{max-width:112px}
+.big{font-size:3.2rem}
+.go{width:100%}
+.mic-fingering{padding:14px}
+.mic-fingering .chord svg{width:140px}
+.flex-card{gap:16px}
+/* Menu dưới đáy: chỉ hiện nhãn ngắn */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;width:100%;flex-wrap:nowrap;gap:0;background:var(--panel);border-top:1px solid var(--line);padding:5px 3px calc(5px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(20,45,32,.08)}
+nav button{flex:1 1 0;min-width:0;min-height:56px;border:0;border-radius:10px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;line-height:1.15;font-weight:600;text-align:center}
+nav button i{display:block;font-size:19px;line-height:1.1}
+nav button:hover{border:0}
+nav button[aria-current=true]{background:var(--soft);color:var(--pine);border:0}
+nav .lg{display:none}
+nav .sm{display:inline}
+}
+@media(max-width:380px){
+.grid{grid-template-columns:minmax(0,1fr)}
+nav button{font-size:9.5px}
+.str span{width:92px;font-size:.8rem}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header><div class="bar"><div class="logo">🎸 Học guitar đệm hát</div>
-<nav id="nav">
-<button data-go="nhac-ly"><i>🎼</i><span class="lg">Nhạc lý cơ bản</span><span class="sm">Nhạc lý</span></button><button data-go="cach-danh"><i>🖐️</i>Cách đánh</button><button data-go="hop-am"><i>🎵</i>Hợp âm</button><button data-go="bai-hat"><i>📖</i>Bài hát</button><button data-go="luyen-tap"><i>🎤</i>Micro</button></nav></div></header>
+<nav id="nav" aria-label="Điều hướng chính">
+<button data-go="nhac-ly"><i>🎼</i><span class="lg">Nhạc lý cơ bản</span><span class="sm">Nhạc lý</span></button>
+<button data-go="cach-danh"><i>🖐️</i><span>Cách đánh</span></button>
+<button data-go="huong-dan"><i>🧭</i><span class="lg">Hướng dẫn</span><span class="sm">Học</span></button>
+<button data-go="hop-am"><i>🎵</i><span>Hợp âm</span></button>
+<button data-go="bai-hat"><i>📖</i><span>Bài hát</span></button>
+<button data-go="luyen-tap"><i>🎤</i><span>Micro</span></button>
+</nav></div></header>
 <main>
 
 <section id="nhac-ly">
 <div class="hero">
-<div><div class="eyebrow">Your guitar journey starts here</div><h1>Chạm vào âm nhạc,<br>từng hợp âm một.</h1><p>Tự học guitar đệm hát từ những bước cơ bản đến fingerpicking. Học chậm, hiểu chắc và chơi được những bài hát bạn yêu thích.</p><div class="hero-actions"><button class="hero-btn primary" data-go="cach-danh">Bắt đầu học <span aria-hidden="true">→</span></button><button class="hero-btn" data-go="hop-am">Khám phá hợp âm</button></div></div>
+<div><div class="eyebrow">Bắt đầu hành trình guitar</div><h1>Chạm vào âm nhạc,<br>từng hợp âm một.</h1><p>Tự học guitar đệm hát từ những bước cơ bản đến fingerpicking. Học chậm, hiểu chắc và chơi được những bài hát bạn yêu thích.</p>
+<div class="hero-actions"><button class="hero-btn primary" data-go="cach-danh">Bắt đầu học <span aria-hidden="true">→</span></button><button class="hero-btn" data-go="hop-am">Khám phá hợp âm</button></div></div>
 <div class="hero-mark" aria-hidden="true">🎸</div></div>
-<div class="feature-strip"><div class="feature-tile"><span class="f-icon">🎼</span><div><b>Nhạc lý dễ hiểu</b><small>Nắm nền tảng trong vài phút</small></div></div><div class="feature-tile"><span class="f-icon">🖐️</span><div><b>Đệm hát & fingerstyle</b><small>Học từng kỹ thuật thực tế</small></div></div><div class="feature-tile"><span class="f-icon">🎤</span><div><b>Luyện tập tương tác</b><small>Kiểm tra bằng micro ngay trên web</small></div></div></div>
+<div class="feature-strip">
+<div class="feature-tile"><span class="f-icon">🎼</span><div><b>Nhạc lý dễ hiểu</b><small>Nắm nền tảng trong vài phút</small></div></div>
+<div class="feature-tile"><span class="f-icon">🖐️</span><div><b>Đệm hát &amp; fingerstyle</b><small>Học từng kỹ thuật thực tế</small></div></div>
+<div class="feature-tile"><span class="f-icon">🎤</span><div><b>Luyện tập tương tác</b><small>Kiểm tra bằng micro ngay trên web</small></div></div></div>
 <h1>Nhạc lý cơ bản</h1>
 <p>Chỉ cần 3 thứ này là bạn đã đọc hiểu mọi hướng dẫn trên trang: tên 6 dây đàn, cách đọc sơ đồ hợp âm và cách đếm nhịp.</p>
 <h2>1. Sáu dây đàn</h2>
@@ -176,9 +206,9 @@ nav button[aria-current=true]{transition:background .22s ease,color .22s ease,bo
 <div class="str"><span>Dây 3 · Sol (G)</span><i style="height:3px"></i></div>
 <div class="str"><span>Dây 2 · Si (B)</span><i style="height:2px"></i></div>
 <div class="str"><span>Dây 1 · Mi (e)</span><i style="height:1px"></i></div></div>
-<p class="mute">Mẹo nhớ từ dây 6 xuống dây 1: Mi – La – Rê – Sol – Si – Mi.</p>
+<p>Mẹo nhớ từ dây 6 xuống dây 1: Mi – La – Rê – Sol – Si – Mi.</p>
 <h2>2. Đọc sơ đồ hợp âm</h2>
-<div class="card" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+<div class="card flex-card">
 <div class="chord" id="demoChord"></div>
 <dl><dt>Đường dọc</dt><dd>Một dây đàn. Trái là dây 6, phải là dây 1.</dd>
 <dt>Đường ngang</dt><dd>Các phím đàn. Phím 1 là phím sát đầu đàn nhất.</dd>
@@ -197,6 +227,32 @@ nav button[aria-current=true]{transition:background .22s ease,color .22s ease,bo
 <div id="styleBody"></div>
 </section>
 
+<section id="huong-dan">
+<div class="eyebrow">Lộ trình cho người mới</div>
+<h1>Hướng dẫn học guitar</h1>
+<p>Học từng bước nhỏ. Mỗi bài chỉ tập trung vào một việc: xem cách làm, thử chậm, rồi lặp lại đến khi làm được.</p>
+<div class="card" style="background:var(--soft);box-shadow:none">
+<h3>Nguyên tắc học dễ nhớ</h3>
+<p><b>Nhìn → Làm chậm → Nghe → Lặp lại.</b> Không cần học nhanh. Mỗi ngày tập 10–20 phút đều đặn sẽ hiệu quả hơn tập quá lâu một lần.</p>
+</div>
+<h2>Lộ trình bắt đầu</h2>
+<div class="grid">
+<div class="card"><span class="tag">Bước 1</span><h3>Làm quen với đàn</h3><p>Nhận biết 6 dây, cách cầm đàn, tư thế ngồi và cách lên dây.</p><p><b>Mục tiêu:</b> Gọi đúng tên dây và cầm đàn thoải mái.</p><button class="go" data-go="nhac-ly">Học nhạc lý cơ bản</button></div>
+<div class="card"><span class="tag">Bước 2</span><h3>Bấm hợp âm đầu tiên</h3><p>Bắt đầu với Em, Am, C, G và D. Đặt đầu ngón tay sát phím, bấm vừa đủ lực.</p><p><b>Mục tiêu:</b> Từng dây vang rõ, không bị rè.</p><button class="go" data-go="hop-am">Xem sơ đồ hợp âm</button></div>
+<div class="card"><span class="tag">Bước 3</span><h3>Quạt nhịp cơ bản</h3><p>Tập quạt xuống đều trước. Sau đó thêm quạt lên và mẫu quạt đệm hát đơn giản.</p><p><b>Mục tiêu:</b> Giữ nhịp đều, cổ tay thả lỏng.</p><button class="go" data-go="cach-danh">Học cách đánh</button></div>
+<div class="card"><span class="tag">Bước 4</span><h3>Chuyển hợp âm</h3><p>Tập đổi qua lại giữa hai hợp âm dễ, ví dụ Em ↔ Am. Bấm trước, gảy sau; khi quen mới tăng tốc.</p><p><b>Mục tiêu:</b> Đổi hợp âm không dừng nhịp quá lâu.</p><button class="go" data-go="hop-am">Luyện hợp âm</button></div>
+<div class="card"><span class="tag">Bước 5</span><h3>Rải dây từng nốt</h3><p>Làm quen ngón cái p cho dây bass, i cho dây 3, m cho dây 2, a cho dây 1. Gảy từng dây riêng biệt.</p><p><b>Mục tiêu:</b> Âm lượng các nốt tương đối đều.</p><button class="go" data-go="cach-danh" data-fp="1">Học Fingerpicking</button></div>
+<div class="card"><span class="tag">Bước 6</span><h3>Chơi bài hát đầu tiên</h3><p>Chọn bài có ít hợp âm, tập vòng hợp âm chậm trước rồi ghép nhịp quạt.</p><p><b>Mục tiêu:</b> Chơi liền mạch một đoạn ngắn.</p><button class="go" data-go="bai-hat">Chọn bài hát</button></div>
+</div>
+<h2>Bài học nền tảng</h2>
+<div class="card"><h3>1. Nhận biết 6 dây đàn</h3><p>Khi nhìn từ dây dày nhất đến dây mảnh nhất: <b>E – A – D – G – B – E</b> (Mi – La – Rê – Sol – Si – Mi). Dây 6 là dây trầm nhất; dây 1 là dây cao nhất.</p></div>
+<div class="card"><h3>2. Cách bấm hợp âm để tiếng không rè</h3><ol class="steps"><li>Dùng đầu ngón tay, không nằm bẹp lên mặt cần đàn.</li><li>Bấm gần thanh kim loại phía trước của phím, nhưng không đè lên thanh.</li><li>Ngón tay cong, tránh chạm vào dây bên cạnh.</li><li>Gảy từng dây để nghe dây nào bị rè hoặc tắt tiếng, rồi chỉnh lại.</li></ol></div>
+<div class="card"><h3>3. Cách tập chuyển hợp âm</h3><ol class="steps"><li>Chọn hai hợp âm, ví dụ Em và Am.</li><li>Bấm hợp âm thứ nhất, gảy một lần.</li><li>Đổi sang hợp âm thứ hai thật chậm.</li><li>Lặp lại 10 lần, ưu tiên chuyển đúng hơn chuyển nhanh.</li><li>Khi đã quen, bật metronome chậm và đổi hợp âm theo từng 4 nhịp.</li></ol></div>
+<div class="card"><h3>4. Cách luyện nhịp</h3><p>Đếm đều <b>1 – 2 – 3 – 4</b>. Mỗi số là một phách. Vỗ tay theo nhịp trước khi cầm đàn; sau đó quạt xuống một lần ở mỗi số. Khi đều rồi mới thêm nhịp “&amp;” và quạt lên.</p></div>
+<div class="card"><h3>5. Lịch tập 15 phút mỗi ngày</h3><ul class="steps"><li>3 phút: lên dây và khởi động ngón.</li><li>4 phút: tập 2–3 hợp âm.</li><li>4 phút: chuyển hợp âm theo nhịp chậm.</li><li>4 phút: tập một mẫu quạt hoặc một đoạn bài hát.</li></ul></div>
+<div class="card"><h3>Khi nào nên chuyển sang bài tiếp theo?</h3><p>Khi bạn bấm hợp âm không rè phần lớn thời gian, giữ được nhịp chậm ổn định và chuyển hợp âm mà không phải nhìn tay liên tục. Nếu chưa được, cứ luyện lại bài hiện tại; không cần vội.</p></div>
+</section>
+
 <section id="hop-am"><h1>Hợp âm</h1>
 <p>Mỗi thẻ cho biết cách đặt ngón và đánh từ dây nào. Hợp âm nào dây buông thì không cần bấm.</p>
 <div class="grid" id="chordGrid"></div></section>
@@ -207,6 +263,7 @@ nav button[aria-current=true]{transition:background .22s ease,color .22s ease,bo
 
 <section id="luyen-tap"><h1>Luyện tập với micro</h1>
 <p>Trang dùng micro điện thoại hoặc máy tính để nghe đàn acoustic của bạn. Âm thanh được xử lý ngay trên máy, không gửi đi đâu. Lần đầu, trình duyệt sẽ hỏi quyền micro, bạn bấm Cho phép.</p>
+<p><b>Lưu ý:</b> Phần kiểm tra âm thanh và dây đàn trên website có thể có sai lệch do ảnh hưởng của tạp âm và môi trường xung quanh. Để đảm bảo độ chính xác cao nhất, bạn nên sử dụng thiết bị chuyên dụng để kiểm tra.</p>
 <div class="seg" id="micSeg"><button data-m="tuner">Lên dây</button><button data-m="check">Kiểm tra hợp âm</button></div>
 <div class="card" id="micBody"></div></section>
 </main>
@@ -223,63 +280,75 @@ Em:{f:[0,2,2,0,0,0],s:6,g:"Giữa dây 5 phím 2, áp út dây 4 phím 2."},
 E:{f:[0,2,2,1,0,0],s:6,g:"Trỏ dây 3 phím 1, giữa dây 5 phím 2, áp út dây 4 phím 2."},
 A:{f:[-1,0,2,2,2,0],s:5,g:"Ba ngón xếp sát nhau ở phím 2, trên dây 4, 3 và 2."},
 Dm:{f:[-1,-1,0,2,3,1],s:4,g:"Trỏ dây 1 phím 1, giữa dây 3 phím 2, áp út dây 2 phím 3."},
-F:{f:[1,3,3,2,1,1],s:6,g:"Ngón trỏ nằm ngang chặn cả 6 dây phím 1, giữa dây 3 phím 2, áp út dây 4 phím 3, út dây 5 phím 3.",bar:1}
+F:{f:[-1,-1,3,2,1,1],s:4,g:"Cách F đơn giản: bỏ dây 6 và 5. Ngón áp út bấm dây 4 phím 3, ngón giữa dây 3 phím 2, ngón trỏ chặn nhẹ hai dây 1 và 2 tại phím 1."}
 };
 // d = hướng quạt trên 8 ô (1 & 2 & 3 & 4 &): D xuống, U lên, _ để tay đưa qua không chạm dây
 const STRUM=[
 {n:"Nhịp cơ bản",d:"D_D_D_D_",t:"Mỗi phách quạt xuống một lần. Dễ nhất, tập đầu tiên."},
-{n:"Pop phổ biến",d:"D_DU_UDU",t:"Kiểu đệm hát thông dụng nhất cho bài ngoại. Đếm: 1, 2 và, và 3 và."},
-{n:"Quạt liên tục",d:"DUDUDUDU",t:"Tay đưa xuống lên đều, nhịp nhanh và sôi nổi."}];
+{n:"Pop / Ballad phổ biến",d:"D_DU_UDU",t:"Mẫu 8 nhịp tay thường dùng cho cả Pop và nhiều bài Ballad: 1↓, & (đưa tay lên không chạm), 2↓, &↑, 3 (nghỉ), &↑, 4↓, &↑. Ballad thường chơi nhẹ và thưa hơn; Pop có thể nhấn rõ hơn."},
+{n:"Quạt liên tục",d:"DUDUDUDU",t:"Tập chuyển động tay xuống – lên đều ở cả 8 lần chia nhịp. Chỉ chạm dây ở những lần cần phát tiếng; bắt đầu chậm để không bị cứng cổ tay."}];
 // s = thứ tự dây gảy trên mỗi ô; B = dây trầm nhất của hợp âm
 const FP=[
 {n:"Rải 8 nốt",s:["B",3,2,3,1,3,2,3],c:"1 & 2 & 3 & 4 &".split(" "),t:"Kiểu rải phổ biến cho bài chậm, tương ứng p-i-m-i-a-i-m-i."},
-{n:"Rải 6 nốt",s:["B",3,2,1,2,3],c:"1 2 3 4 5 6".split(" "),t:"Đếm 1-2-3-4-5-6, hợp bài nhịp 6/8 hoặc ballad mềm."}];
+{n:"Rải 6 nốt",s:["B",3,2,1,2,3],c:"1 2 3 4 5 6".split(" "),t:"Gảy 6 nốt đều nhau trong một ô mẫu. Nếu bài ở nhịp 6/8, cảm nhận thành hai nhóm 3 móc đơn: 1-2-3 / 4-5-6; không mặc định mọi bài Ballad đều dùng nhịp 6/8."}];
 const SONGS=[
 {t:"Perfect",a:"Ed Sheeran",k:"G",lv:"Dễ",p:["G","Em","C","D"],q:1,f:0},
 {t:"Let It Be",a:"The Beatles",k:"C",lv:"Dễ",p:["C","G","Am","F"],q:0,f:0},
 {t:"Stand By Me",a:"Ben E. King",k:"G",lv:"Dễ",p:["G","Em","C","D"],q:0,f:1}];
+
 // ===== HÀM VẼ =====
 const $=s=>document.querySelector(s);
 function diagram(n){const c=CH[n],x0=22,dx=15,y0=28,dy=19;let o='<svg viewBox="0 0 120 135" role="img" aria-label="Sơ đồ hợp âm '+n+'">';
 for(let i=0;i<6;i++)o+=`<line class="l" x1="${x0+i*dx}" y1="${y0}" x2="${x0+i*dx}" y2="${y0+5*dy}" stroke-width="1"/>`;
 for(let r=0;r<=5;r++)o+=`<line class="l" x1="${x0}" y1="${y0+r*dy}" x2="${x0+5*dx}" y2="${y0+r*dy}" stroke-width="${r?1:4}"/>`;
-if(c.bar)o+=`<rect class="dot" x="${x0-5}" y="${y0+dy*.5-6}" width="${5*dx+10}" height="12" rx="6"/>`;
 c.f.forEach((f,i)=>{const x=x0+i*dx;if(f<0)o+=`<text x="${x}" y="19" font-size="12" text-anchor="middle">x</text>`;
 else if(f==0)o+=`<circle class="l" cx="${x}" cy="14" r="4" fill="none" stroke-width="1.3"/>`;
-else if(!(c.bar&&f==1))o+=`<circle class="dot" cx="${x}" cy="${y0+(f-.5)*dy}" r="6"/>`});
+else o+=`<circle class="dot" cx="${x}" cy="${y0+(f-.5)*dy}" r="6"/>`});
 return o+'</svg>'}
 function chordCard(n,full){const c=CH[n],m=c.f.filter(f=>f<0).length;
-return `<div class="card chord"><div class="nm">${n}</div>${diagram(n)}<p><b>Quạt từ dây ${c.s}</b> xuống dây 1${m?` (bỏ ${6-c.s} dây trầm)`:" (đủ 6 dây)"}.</p>${full?`<p class="mute">${c.g}</p>`:""}</div>`}
+return `<div class="card chord"><div class="nm">${n}</div>${diagram(n)}<p><b>Quạt từ dây ${c.s}</b> xuống dây 1${m?` (bỏ ${6-c.s} dây trầm)`:" (đủ 6 dây)"}.</p>${full?`<p>${c.g}</p>`:""}</div>`}
 function strumRow(p){return `<div class="strum">${[...p.d].map((a,i)=>{const lb="1&2&3&4&"[i];return `<div class="${a=="D"?"d":a=="U"?"u":"x"}"><b>${a=="D"?"↓":a=="U"?"↑":"·"}</b><small>${lb}</small></div>`}).join("")}</div>`}
 function tab(n,p){const f=CH[n].f,bs=6-f.findIndex(v=>v>=0),nm=["e","B","G","D","A","E"],fg={B:"p",3:"i",2:"m",1:"a"};
-const sl=p.s.map(v=>v=="B"?bs:v),w=3;let lines=[];
+const sl=p.s.map(v=>v=="B"?bs:v);let lines=[];
 for(let st=1;st<=6;st++){let r=nm[st-1]+"|";for(let rep=0;rep<2;rep++){sl.forEach(s=>{const v=f[6-st];r+=(s==st&&v>=0?"-"+v+"-":"---")});r+="|"}lines.push(r)}
 const pad="  ",row=a=>pad+(a.map(x=>(" "+x+" ").slice(0,3)).join("")+" ").repeat(2);
 return lines.join("\n")+"\n"+pad+"\n"+row(p.c)+"  ← đếm\n"+row(p.s.map(v=>fg[v]))+"  ← ngón tay"}
-function sel(id,list,val){return `<select id="${id}" aria-label="${id}">${list.map((x,i)=>`<option value="${x[0]}" ${x[0]==val?"selected":""}>${x[1]}</option>`).join("")}</select>`}
+function sel(id,list,val){return `<select id="${id}" aria-label="Chọn hợp âm">${list.map(x=>`<option value="${x[0]}" ${x[0]==val?"selected":""}>${x[1]}</option>`).join("")}</select>`}
+const CHORD_OPTS=()=>Object.keys(CH).map(k=>[k,"Hợp âm "+k]);
+
 // ===== NỘI DUNG CÁCH ĐÁNH =====
 let st="quat",pc="Am",ps=1,pf=0;
 function quat(){const c=CH[pc],m=6-c.s;
-return `<h2>Quạt chả là gì?</h2><p>Bạn dùng tay phải lướt qua nhiều dây cùng lúc, tạo ra tiếng “chả” của hợp âm. Tay trái bấm hợp âm, tay phải giữ nhịp.</p>
-<div class="card"><h3>Thử ngay</h3><div class="chips">${sel("qc",Object.keys(CH).map(k=>[k,"Hợp âm "+k]),pc)}</div>
+return `<h2 style="margin-top:.6em">Quạt chả là gì?</h2><p>Bạn dùng tay phải lướt qua nhiều dây cùng lúc, quạt lên quạt xuống. Tay trái bấm hợp âm, tay phải giữ nhịp.</p>
+<div class="card"><h3>Thử ngay</h3><div class="chips">${sel("qc",CHORD_OPTS(),pc)}</div>
 <div class="chips" id="qp">${STRUM.map((s,i)=>`<button data-i="${i}" aria-pressed="${i==ps}">${s.n}</button>`).join("")}</div>
-${strumRow(STRUM[ps])}<p class="mute">${STRUM[ps].t}</p>
-<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center"><div class="chord" style="min-width:130px">${diagram(pc)}</div>
+${strumRow(STRUM[ps])}<p>${STRUM[ps].t}</p>
+<div class="try-row"><div class="chord" style="min-width:130px">${diagram(pc)}</div>
 <ol class="steps"><li>Bấm hợp âm <b>${pc}</b>: ${c.g}</li>
 <li>Bắt đầu quạt từ <b>dây ${c.s}</b>${m?`. ${m==1?"Dây 6":"Dây 6 và 5 (nếu có)"} không đánh, nên hãy ngắm từ dây ${c.s}`:", quạt đủ cả 6 dây"}.</li>
 <li><b>Quạt xuống ↓</b>: móng ngón trỏ hoặc miếng gảy lướt từ dây ${c.s} xuống dây 1 (từ dày sang mảnh).</li>
 <li><b>Quạt lên ↑</b>: lướt ngược lại, nhẹ tay, chỉ cần chạm 3 đến 4 dây mảnh nhất (dây 1, 2, 3, 4).</li>
 <li>Tay luôn đưa xuống lên đều như con lắc. Ô có dấu “·” thì tay vẫn đưa qua nhưng không chạm dây.</li></ol></div></div>
-<h2>3 mẹo để quạt cho mượt</h2><ol class="steps"><li>Tập tay phải trước bằng cách bịt dây bằng tay trái, quạt cho đều nhịp rồi mới ghép hợp âm.</li><li>Cổ tay thả lỏng, quay như vẩy nước, đừng khóa cả cánh tay.</li><li>Đổi hợp âm ở phách 1 của ô nhịp kế tiếp, tập chậm trước, nhanh sau.</li>
+
+<h2>Phân biệt Pop và Ballad</h2>
+<p>Pop và Ballad là phong cách/kiểu bài, không phải mỗi thể loại chỉ có một mẫu quạt cố định. Cùng một mẫu <b>D – D U – U D U</b> có thể dùng cho cả hai: chơi Ballad nhẹ, mềm và ít nhấn; chơi Pop rõ nhịp, năng lượng hơn. Hãy ưu tiên nghe nhịp và cách phối của bài để chọn cách quạt.</p>
+
+<h2>3 mẹo để quạt cho mượt</h2>
+<ol class="steps"><li>Tập tay phải trước bằng cách bịt dây bằng tay trái, quạt cho đều nhịp rồi mới ghép hợp âm.</li><li>Cổ tay thả lỏng, quay như vẩy nước, đừng khóa cả cánh tay.</li><li>Đổi hợp âm ở phách 1 của ô nhịp kế tiếp, tập chậm trước, nhanh sau.</li></ol>
+
 <h2>Các điệu quạt guitar phổ biến</h2>
-<p class="mute">Ký hiệu: <b>D ↓</b> quạt xuống · <b>U ↑</b> quạt lên · <b>–</b> tay di chuyển nhưng không chạm dây · <b>x</b> chặn dây để tạo tiếng “chặt”. Mỗi ô dưới đây là một nhịp 4/4, chia thành 8 lần tay di chuyển: <b>1 &amp; 2 &amp; 3 &amp; 4 &amp;</b>.</p>
-<div class="card"><h3>1. Ballad – nhẹ nhàng, tình cảm</h3><div class="prog"><span>D</span><span>–</span><span>D</span><span>U</span><span>–</span><span>U</span><span>D</span><span>U</span></div><p><b>Mẫu:</b> D – D U – U D U</p><p>Nhấn nhẹ ở phách 1, quạt mềm và đều. Phù hợp nhạc chậm, nhạc tình, acoustic.</p><p class="mute">Tập chậm 60–75 BPM, đếm “1 &amp; 2 &amp; 3 &amp; 4 &amp;”.</p></div>
+<p>Các mẫu dưới đây là bài tập thông dụng để làm quen tiết tấu, không phải khuôn mẫu bắt buộc cho mọi bài hát. Hãy nghe bản nhạc và điều chỉnh lực, nhịp nhấn cho phù hợp.</p>
+<p>Ký hiệu: <b>D ↓</b> quạt xuống · <b>U ↑</b> quạt lên · <b>–</b> tay di chuyển nhưng không chạm dây · <b>x</b> chặn dây để tạo tiếng “chặt”. Mỗi ô dưới đây là một nhịp 4/4, chia thành 8 lần tay di chuyển: <b>1 &amp; 2 &amp; 3 &amp; 4 &amp;</b>.</p>
+<div class="card"><h3>1. Ballad – nhẹ nhàng, tình cảm</h3><div class="prog"><span>D</span><span>–</span><span>D</span><span>U</span><span>–</span><span>U</span><span>D</span><span>U</span></div><p><b>Mẫu:</b> D – D U – U D U</p><p>Nhấn nhẹ ở phách 1, quạt mềm và đều. Phù hợp nhạc chậm, nhạc tình, acoustic.</p><p>Tập chậm 60–75 BPM, đếm “1 &amp; 2 &amp; 3 &amp; 4 &amp;”.</p></div>
 <div class="card"><h3>2. Pop – dễ đệm hát</h3><div class="prog"><span>D</span><span>–</span><span>D</span><span>U</span><span>–</span><span>U</span><span>D</span><span>U</span></div><p><b>Mẫu:</b> D – D U – U D U</p><p>Đây là mẫu quạt phổ biến để bắt đầu đệm hát. Giữ cổ tay thả lỏng, các nhịp lên nhẹ hơn nhịp xuống.</p></div>
 <div class="card"><h3>3. Funk – nhấn nhịp, có tiếng chặn</h3><div class="prog"><span>D</span><span>x</span><span>U</span><span>x</span><span>D</span><span>U</span><span>x</span><span>U</span></div><p><b>Mẫu luyện:</b> D x U x D U x U</p><p>Chữ <b>x</b> là quạt chặn: thả lỏng tay trái để các ngón chạm nhẹ dây, không nhấn xuống phím; tay phải vẫn quạt để tạo tiếng “chắc”. Nhấn rõ nhịp lệch, giữ tiết tấu ngắn gọn.</p></div>
 <div class="card"><h3>4. Rock / Pop-rock – mạnh mẽ</h3><div class="prog"><span>D</span><span>–</span><span>D</span><span>U</span><span>D</span><span>–</span><span>D</span><span>U</span></div><p><b>Mẫu:</b> D – D U D – D U</p><p>Quạt xuống chắc ở phách 1 và 3, tăng lực vừa phải. Có thể tập với hợp âm G – D – Em – C.</p></div>
 <div class="card"><h3>5. Reggae – nhấn vào nhịp ngược</h3><div class="prog"><span>–</span><span>U</span><span>–</span><span>U</span><span>–</span><span>U</span><span>–</span><span>U</span></div><p><b>Mẫu:</b> – U – U – U – U</p><p>Chỉ quạt nhẹ các nhịp “&amp;”, tạo cảm giác nảy và thoáng. Có thể chặn dây ngay sau mỗi lần quạt để tiếng gọn hơn.</p></div>
+
 <h2>Kỹ thuật chặt guitar (muted strum)</h2>
-<div class="card"><h3>Cách tạo tiếng “chặt”</h3><ol class="steps"><li>Nới lực bấm tay trái, để đầu ngón tay chạm nhẹ lên dây nhưng không làm dây chạm phím.</li><li>Tay phải quạt nhanh qua các dây như bình thường. Âm thanh tạo ra là tiếng “chắc/chạch”, không có cao độ rõ.</li><li>Thử luân phiên: bấm hợp âm – thả lỏng để chặn – bấm lại. Giữ cổ tay phải chuyển động liên tục.</li></ol><p><b>Bài tập:</b> Đếm “1 &amp; 2 &amp; 3 &amp; 4 &amp;”, quạt xuống ở 1 và 3, chặt ở 2 và 4.</p><p class="mute">Lưu ý: chặt bằng tay trái là cách dễ kiểm soát cho người mới; có thể kết hợp chặn bằng cạnh bàn tay phải (palm mute) để tiếng trầm và ngắn hơn.</p></div>
+<p>Phân biệt hai cách thường gặp: <b>chặn bằng tay trái</b> tạo tiếng “chắc” khi các ngón chạm dây nhưng không nhấn xuống phím; <b>palm mute</b> dùng cạnh bàn tay phải đặt nhẹ gần ngựa đàn để tiếng ngắn và đục hơn. Hai kỹ thuật này không hoàn toàn giống nhau.</p>
+<div class="card"><h3>Cách tạo tiếng “chặt”</h3><ol class="steps"><li>Nới lực bấm tay trái, để đầu ngón tay chạm nhẹ lên dây nhưng không làm dây chạm phím.</li><li>Tay phải quạt nhanh qua các dây như bình thường. Âm thanh tạo ra là tiếng “chắc/chạch”, không có cao độ rõ.</li><li>Thử luân phiên: bấm hợp âm – thả lỏng để chặn – bấm lại. Giữ cổ tay phải chuyển động liên tục.</li></ol><p><b>Bài tập:</b> Đếm “1 &amp; 2 &amp; 3 &amp; 4 &amp;”, quạt xuống ở 1 và 3, chặt ở 2 và 4.</p><p>Lưu ý: chặt bằng tay trái là cách dễ kiểm soát cho người mới; có thể kết hợp chặn bằng cạnh bàn tay phải (palm mute) để tiếng trầm và ngắn hơn.</p></div>
+
 <h2>Các kỹ thuật guitar quan trọng khác</h2>
 <div class="card"><h3>Slide – vuốt nốt</h3><ol class="steps"><li>Bấm một nốt ở phím bất kỳ và gảy dây một lần.</li><li>Giữ nguyên lực bấm, trượt ngón tay dọc theo dây đến phím đích mà không gảy lại.</li><li>Giữ ngón sát mặt cần đàn để tiếng liền mạch, không bị tắt giữa đường.</li></ol><p><b>Ký hiệu tab:</b> <code>5/7</code> là slide lên; <code>7\\5</code> là slide xuống.</p></div>
 <div class="card"><h3>Hammer-on – gõ ngón</h3><p>Gảy nốt đầu, sau đó dùng ngón tay khác gõ dứt khoát xuống phím cao hơn trên cùng dây mà không gảy lại. Tab thường ghi <code>5h7</code>.</p></div>
@@ -288,68 +357,74 @@ ${strumRow(STRUM[ps])}<p class="mute">${STRUM[ps].t}</p>
 <div class="card"><h3>Bend – nhấn dây</h3><p>Gảy nốt rồi dùng ngón tay đẩy hoặc kéo dây ngang cần đàn để nâng cao độ. Giữ cổ tay hỗ trợ, không bẻ dây quá mạnh. Thường gặp trong solo blues và rock.</p></div>
 <div class="card"><h3>Vibrato – rung nốt</h3><p>Giữ nốt đang bấm và rung nhẹ ngón tay theo chiều ngang dây để cao độ dao động tinh tế. Bắt đầu chậm, biên độ nhỏ.</p></div>
 <div class="card"><h3>Harmonics – âm bồi</h3><p>Chạm rất nhẹ vào dây ngay phía trên phím 12 (không bấm xuống), gảy dây rồi nhấc ngón chạm ra ngay. Âm thanh vang, trong và cao.</p></div>
-<p class="mute">Gợi ý luyện tập: học quạt xuống/lên và Ballad trước; sau đó thêm chặt, rồi mới luyện Funk, slide, hammer-on và pull-off. Mỗi kỹ thuật nên tập chậm, rõ tiếng rồi mới tăng tốc.</p></ol>`}
+<p>Gợi ý luyện tập: học quạt xuống/lên và Ballad trước; sau đó thêm chặt, rồi mới luyện Funk, slide, hammer-on và pull-off. Mỗi kỹ thuật nên tập chậm, rõ tiếng rồi mới tăng tốc.</p>`}
+
 function tabGuide(n,p){
 const f=CH[n].f,bs=6-f.findIndex(v=>v>=0),labels={B:"ngón cái (p)",3:"ngón trỏ (i)",2:"ngón giữa (m)",1:"ngón áp út (a)"};
 const names={1:"dây 1 (Mi cao)",2:"dây 2 (Si)",3:"dây 3 (Sol)",4:"dây 4 (Rê)",5:"dây 5 (La)",6:"dây 6 (Mi trầm)"};
-const items=p.s.map((finger,i)=>{const string=finger==="B"?bs:finger, fret=f[6-string], note=fret===0?"dây buông (không bấm)":("bấm phím "+fret);return {count:p.c[i]||String(i+1),finger, string, note}});
-return `<div class="card" style="height:100%"><h3>Nhìn tab và gảy như thế nào?</h3>
+const items=p.s.map((finger,i)=>{const string=finger==="B"?bs:finger,fret=f[6-string],note=fret===0?"dây buông (không bấm)":("bấm phím "+fret);return {count:p.c[i]||String(i+1),finger,string,note}});
+return `<div class="card"><h3>Nhìn tab và gảy như thế nào?</h3>
 <p><b>Đọc từ trái sang phải.</b> Mỗi con số nằm trên một dòng là một lần gảy đúng dây đó. Dòng trên cùng là dây mảnh nhất; dòng dưới cùng là dây dày nhất.</p>
 <p><b>Con số trên dây là số phím cần bấm:</b> 0 = gảy dây buông; 1 = bấm phím 1; 2 = bấm phím 2… Dấu | là vạch ngăn ô nhịp.</p>
-<div style="display:grid;gap:9px;margin:12px 0">${items.map((it,i)=>`<div style="display:flex;gap:10px;align-items:flex-start"><span class="tag" style="min-width:34px;text-align:center">${it.count}</span><div><b>${labels[it.finger]||"ngón tay"} – ${names[it.string]}</b><div class="mute" style="font-size:.9rem">${it.note}. Gảy một lần rồi chuyển sang bước kế tiếp.</div></div></div>`).join("")}</div>
+<div style="display:grid;gap:9px;margin:12px 0">${items.map(it=>`<div style="display:flex;gap:10px;align-items:flex-start"><span class="tag" style="min-width:34px;text-align:center">${it.count}</span><div><b>${labels[it.finger]||"ngón tay"} – ${names[it.string]}</b><div class="mute" style="font-size:.9rem">${it.note}. Gảy một lần rồi chuyển sang bước kế tiếp.</div></div></div>`).join("")}</div>
 <p><b>Cách tập:</b> Bấm hợp âm ${n} và giữ nguyên tay trái. Tay phải gảy lần lượt theo từng bước trên, mỗi lần chỉ gảy một dây, không quét nhiều dây cùng lúc. Lặp lại từ đầu khi đến hết ô nhịp.</p>
-<p class="mute">Mẹo: gảy thật chậm trước. Để tiếng các nốt vang đều, không vội chuyển ngón và không nhấc tay trái khỏi hợp âm.</p></div>`;
-}
-function fp(){const p=FP[pf],c=CH[pc];
-return `<h2>Fingerpicking là gì?</h2><p>Thay vì quạt cả dây, bạn dùng từng ngón tay gảy từng dây một, tạo ra tiếng rải êm như đàn hạc. Mỗi ngón phụ trách một dây cố định.</p>
+<p>Mẹo: gảy thật chậm trước. Để tiếng các nốt vang đều, không vội chuyển ngón và không nhấc tay trái khỏi hợp âm.</p></div>`}
+
+function fp(){const p=FP[pf];
+return `<h2 style="margin-top:.6em">Fingerpicking là gì?</h2><p>Thay vì quạt cả dây, bạn dùng từng ngón tay gảy từng dây một, tạo ra tiếng rải êm như đàn hạc. Mỗi ngón phụ trách một dây cố định.</p>
 <div class="card"><h3>Ngón tay nào gảy dây nào</h3><dl>
-<dt>p (ngón cái)</dt><dd>Dây trầm nhất của hợp âm (dây 6, 5 hoặc 4)</dd>
+<dt>p (ngón cái)</dt><dd>Gảy dây bass phù hợp với hợp âm: thường dây 6 với G/Em/E, dây 5 với C/Am/A, dây 4 với D/Dm. Chọn dây bass theo thế hợp âm, không phải lúc nào cũng gảy dây trầm nhất đang vang.</dd>
 <dt>i (ngón trỏ)</dt><dd>Dây 3</dd><dt>m (ngón giữa)</dt><dd>Dây 2</dd><dt>a (ngón áp út)</dt><dd>Dây 1</dd></dl>
-<p class="mute">Đặt sẵn 4 ngón lên 4 dây ở tư thế nghỉ, mỗi lần gảy chỉ ngón đó cử động.</p></div>
+<p>Đặt sẵn 4 ngón lên 4 dây ở tư thế nghỉ, mỗi lần gảy chỉ ngón đó cử động.</p></div>
 <div class="card"><h3>Cách đọc tab</h3><ol class="steps"><li>Tab có <b>6 dòng, mỗi dòng là một dây</b>. Dòng trên cùng là dây 1 (e, mảnh nhất), dòng dưới cùng là dây 6 (E, dày nhất).</li>
 <li><b>Con số là phím phải bấm</b>. Số 0 nghĩa là dây buông, không bấm.</li><li>Đọc từ <b>trái sang phải</b>, mỗi cột là một lần gảy. Dấu “|” ngăn cách các ô nhịp.</li>
 <li>Cột nào có số ở dòng nào thì gảy đúng dây đó. Dưới tab là dòng đếm nhịp và dòng chỉ ngón tay.</li></ol></div>
-<div class="card"><h3>Thử ngay</h3><div class="chips">${sel("qc",Object.keys(CH).map(k=>[k,"Hợp âm "+k]),pc)}</div>
+<div class="card"><h3>Thử ngay</h3><div class="chips">${sel("qc",CHORD_OPTS(),pc)}</div>
 <div class="chips" id="fpp">${FP.map((s,i)=>`<button data-i="${i}" aria-pressed="${i==pf}">${s.n}</button>`).join("")}</div>
-<p class="mute">${p.t}</p><div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:14px;align-items:stretch"><div class="card" style="min-width:0"><h3>Tab luyện tập</h3><pre style="margin:0;white-space:pre;overflow-x:auto">${tab(pc,p)}</pre></div>${tabGuide(pc,p)}</div><style>@media(max-width:760px){#styleBody .card>div[style*="grid-template-columns:minmax"]{grid-template-columns:1fr!important}}</style></div>`}
+<p>${p.t}</p><div class="fp-grid"><div class="card"><h3>Tab luyện tập</h3><pre style="margin:0">${tab(pc,p)}</pre></div>${tabGuide(pc,p)}</div></div>`}
+
 function renderStyle(){$("#styleBody").innerHTML=st=="quat"?quat():fp();
 document.querySelectorAll("#styleSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.st==st))}
+
 // ===== BÀI HÁT =====
 function showSong(i){const s=SONGS[i],u=[...new Set(s.p)],q=STRUM[s.q],f=FP[s.f];
 $("#songView").innerHTML=`<div class="card"><h2 style="margin-top:0">${s.t} <span class="mute" style="font-weight:400;font-size:1rem">${s.a}</span></h2>
 <span class="tag">Tông ${s.k}</span><span class="tag">${s.lv}</span>
 <h3 style="margin-top:14px">Vòng hợp âm (mỗi hợp âm một ô nhịp)</h3><div class="prog">${s.p.map(x=>`<span>${x}</span>`).join("")}</div>
 <div class="grid">${u.map(x=>chordCard(x,1)).join("")}</div>
-<h3>Quạt chả: ${q.n}</h3>${strumRow(q)}
-<h3>Fingerpicking: ${f.n}</h3><pre>${tab(s.p[0],f)}</pre><p class="mute">Tab minh họa hợp âm đầu (${s.p[0]}). Các hợp âm sau giữ nguyên thứ tự ngón, chỉ đổi phím bấm.</p></div>`;
+<h3 style="margin-top:16px">Quạt chả: ${q.n}</h3>${strumRow(q)}
+<h3>Fingerpicking: ${f.n}</h3><pre>${tab(s.p[0],f)}</pre><p>Tab minh họa hợp âm đầu (${s.p[0]}). Các hợp âm sau giữ nguyên thứ tự ngón, chỉ đổi phím bấm.</p></div>`;
 $("#songView").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+
 // ===== KHỞI TẠO =====
-$("#demoChord").innerHTML=chordCard("Am",0).replace('class="card chord"','');
+$("#demoChord").innerHTML=chordCard("Am",0).replace('class="card chord"','class="chord"');
 $("#chordGrid").innerHTML=Object.keys(CH).map(k=>chordCard(k,1)).join("");
 $("#songGrid").innerHTML=SONGS.map((s,i)=>`<button class="card song" data-s="${i}"><b>${s.t}</b><br><span class="mute">${s.a}</span><br><span class="tag">Tông ${s.k}</span><span class="tag">${s.lv}</span><div class="mute" style="font-size:.88rem;margin-top:6px">${s.p.join(" – ")}</div></button>`).join("");
+
 document.addEventListener("click",e=>{const t=e.target;
 const go=t.closest("[data-go]");
-if(go){const target=go.dataset.go;if(location.hash==="#"+target)route(true);else location.hash=target}
-if(t.dataset.st){st=t.dataset.st;renderStyle()}
-if(t.closest("#qp")&&t.dataset.i!==undefined){ps=+t.dataset.i;renderStyle()}
-if(t.closest("#fpp")&&t.dataset.i!==undefined){pf=+t.dataset.i;renderStyle()}
+if(go){if(go.dataset.fp){st="fp";renderStyle()}const target=go.dataset.go;if(location.hash==="#"+target)route(true);else location.hash=target}
+const sb=t.closest("#styleSeg button");if(sb){st=sb.dataset.st;renderStyle()}
+const qb=t.closest("#qp button");if(qb){ps=+qb.dataset.i;renderStyle()}
+const fb=t.closest("#fpp button");if(fb){pf=+fb.dataset.i;renderStyle()}
 const sc=t.closest("[data-s]");if(sc)showSong(+sc.dataset.s)});
 document.addEventListener("change",e=>{if(e.target.id=="qc"){pc=e.target.value;renderStyle()}});
-function route(smooth=false){let h=location.hash.slice(1);if(!document.getElementById(h)||h=="")h="nhac-ly";
+function route(smooth=false){let h=location.hash.slice(1);if(!h||!document.getElementById(h))h="nhac-ly";
 document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==h));
 document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go==h));
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-window.scrollTo({top:0,behavior:smooth&&!reduce?"smooth":"instant"});
+window.scrollTo({top:0,behavior:smooth&&!reduce?"smooth":"auto"});
 if(h!="luyen-tap")stopMic()}
+
 // ===== MICRO =====
-let mm="tuner",mc="Am",ctx=null,stream=null,an=null,timer=null,chroma=new Float32Array(12),noiseFloor=.002,lastRms=0,chordCaptureUntil=0,chordFrames=0,chordSuccessPlayed=false,chordLocked=false;
+let mm="tuner",mc="Am",ctx=null,stream=null,an=null,timer=null,chroma=new Float32Array(12),noiseFloor=.002,lastRms=0,chordCaptureUntil=0,chordFrames=0,chordSuccessPlayed=false,chordLocked=false,tunerHistory=[];
 const LET=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],SOL=["Đô","Đô♯","Rê","Rê♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"],OPEN=[40,45,50,55,59,64];
 const TG=[[82.41,"Dây 6 · Mi"],[110,"Dây 5 · La"],[146.83,"Dây 4 · Rê"],[196,"Dây 3 · Sol"],[246.94,"Dây 2 · Si"],[329.63,"Dây 1 · Mi"]];
 function chordPcs(n){return [...new Set(CH[n].f.map((f,i)=>f<0?-1:(OPEN[i]+f)%12).filter(x=>x>=0))]}
 function chipsHTML(n,lit){return chordPcs(n).map(p=>`<span class="nt ${lit&&lit.has(p)?"on":""}">${LET[p]} · ${SOL[p]}</span>`).join("")}
-function micFingeringHTML(n){const c=CH[n];return `<div class="mic-fingering-head"><h3 style="margin:0">Cách bấm hợp âm ${n}</h3><span class="tag">Sơ đồ cần đàn</span></div><div class="chord"><div class="nm">${n}</div>${diagram(n)}</div><div class="finger-note"><b>Đặt ngón:</b> ${c.g}</div><p><b>Dây bắt đầu:</b> dây ${c.s}, sau đó đánh các dây được phép trong sơ đồ.</p><p class="mute" style="font-size:.86rem">○ Dây buông &nbsp; · &nbsp; × Không đánh &nbsp; · &nbsp; ● Vị trí bấm ngón</p>`}
+function micFingeringHTML(n){const c=CH[n];return `<div class="mic-fingering-head"><h3 style="margin:0">Cách bấm hợp âm ${n}</h3><span class="tag">Sơ đồ cần đàn</span></div><div class="chord"><div class="nm">${n}</div>${diagram(n)}</div><div class="finger-note"><b>Đặt ngón:</b> ${c.g}</div><p><b>Dây bắt đầu:</b> dây ${c.s}, sau đó đánh các dây được phép trong sơ đồ.</p><p style="font-size:.86rem">○ Dây buông &nbsp;·&nbsp; × Không đánh &nbsp;·&nbsp; ● Vị trí bấm ngón</p>`}
 function micRender(){const t=mm=="tuner";
-$("#micBody").innerHTML=t?`<div class="big" id="tn">–</div><div class="mute" id="tl" style="text-align:center">Gảy một dây buông</div><div class="meter"><b id="nd"></b></div><p id="th" class="mute" aria-live="polite">Bật micro rồi gảy từng dây buông. Kim ở giữa là dây đã đúng tông.</p><button class="go" id="mgo">Bật micro</button>`:`<div class="mic-check-layout"><div class="mic-check-controls"><h3 style="margin:0 0 10px">Chọn hợp âm cần luyện</h3><div class="chips">${sel("mcs",Object.keys(CH).map(k=>[k,"Hợp âm "+k]),mc)}</div><div class="chips" id="nc">${chipsHTML(mc)}</div><p id="ch" class="mute" aria-live="polite">Bấm hợp âm theo sơ đồ bên phải, bật micro rồi quạt một lần thật rõ. Trang sẽ báo nốt nào chưa nghe thấy.</p><button class="go" id="mgo">Bật micro</button></div><div id="micFingering">${micFingeringHTML(mc)}</div></div>`;
+$("#micBody").innerHTML=t?`<div class="big" id="tn">–</div><div class="mute" id="tl" style="text-align:center">Gảy một dây buông</div><div class="meter"><b id="nd"></b></div><p id="th" aria-live="polite">Bật micro rồi gảy từng dây buông. Kim ở giữa là dây đã đúng tông.</p><button class="go" id="mgo">Bật micro</button>`:`<div class="mic-check-layout"><div class="mic-check-controls"><h3 style="margin:0 0 10px">Chọn hợp âm cần luyện</h3><div class="chips">${sel("mcs",CHORD_OPTS(),mc)}</div><div class="chips" id="nc">${chipsHTML(mc)}</div><p id="ch" aria-live="polite">Bấm hợp âm theo sơ đồ bên cạnh, bật micro rồi quạt một lần thật rõ. Trang sẽ báo nốt nào chưa nghe thấy.</p><button class="go" id="mgo">Bật micro</button></div><div class="mic-fingering" id="micFingering">${micFingeringHTML(mc)}</div></div>`;
 document.querySelectorAll("#micSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==mm))}
 function say(m){const e=$("#th")||$("#ch");if(e)e.textContent=m}
 async function startMic(){
@@ -357,9 +432,11 @@ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Trình du
 try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){say("Chưa có quyền micro. Hãy bấm biểu tượng ổ khóa cạnh địa chỉ trang, bật Micro rồi tải lại trang.");return}
 ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.resume)await ctx.resume();
 an=ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;ctx.createMediaStreamSource(stream).connect(an);
-chroma.fill(0);noiseFloor=.002;lastRms=0;chordCaptureUntil=0;chordFrames=0;chordSuccessPlayed=false;chordLocked=false;tunerHistory=[];const g=$("#mgo");if(g)g.textContent="Tắt micro";timer=setInterval(mm=="tuner"?tick1:tick2,50)}
+chroma.fill(0);noiseFloor=.002;lastRms=0;chordCaptureUntil=0;chordFrames=0;chordSuccessPlayed=false;chordLocked=false;tunerHistory=[];
+const g=$("#mgo");if(g)g.textContent="Tắt micro";timer=setInterval(mm=="tuner"?tick1:tick2,50)}
 function stopMic(){if(timer)clearInterval(timer);timer=null;tunerHistory=[];if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(ctx)ctx.close();ctx=null;an=null;const g=$("#mgo");if(g)g.textContent="Bật micro"}
-// Ước lượng cao độ bằng YIN: ổn định hơn tự tương quan đơn giản, giảm nhầm quãng tám.
+
+// Ước lượng cao độ bằng YIN
 function pitch(buffer,sr){
 const n=buffer.length;let energy=0;for(let i=0;i<n;i++)energy+=buffer[i]*buffer[i];
 if(Math.sqrt(energy/n)<.006)return -1;
@@ -375,7 +452,6 @@ const a=cmnd[chosen-1]||cmnd[chosen],b=cmnd[chosen],d=cmnd[chosen+1]||b,den=a-2*
 const shift=Math.abs(den)>.00001?.5*(a-d)/den:0;
 return sr/(chosen+Math.max(-.5,Math.min(.5,shift)));
 }
-let tunerHistory=[];
 function tick1(){
 if(!an||!$("#tn"))return;
 const b=new Float32Array(an.fftSize);an.getFloatTimeDomainData(b);
@@ -391,7 +467,6 @@ $("#tl").textContent=target+" · lệch "+(cents>0?"+":"")+cents+" cent";
 $("#nd").style.left=(50+Math.max(-50,Math.min(50,bc))*.9)+"%";
 $("#th").textContent=Math.abs(bc)<5?"Dây đã đúng tông!":bc<0?"Dây hơi thấp: siết chốt thật chậm để tăng cao độ.":"Dây hơi cao: nới chốt thật chậm để hạ cao độ.";
 }
-// Chấm điểm nốt theo tần số cơ bản và các họa âm, thay vì làm tròn từng bin FFT thành nốt.
 function playCorrectSound(){
 if(!ctx||chordSuccessPlayed)return;chordSuccessPlayed=true;
 try{const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime;osc.type="sine";osc.frequency.setValueAtTime(880,t);osc.frequency.exponentialRampToValueAtTime(1320,t+.09);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.16,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.24);osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+.25)}catch(e){}
@@ -401,21 +476,15 @@ if(!an||!$("#ch")||chordLocked)return;
 const out=$("#ch"),wave=new Float32Array(an.fftSize);an.getFloatTimeDomainData(wave);
 let sum=0;for(let i=0;i<wave.length;i++)sum+=wave[i]*wave[i];
 const rms=Math.sqrt(sum/wave.length),now=performance.now();
-// Ước lượng nền chậm khi yên lặng. Chỉ mở cửa nhận diện khi có cú gảy/quạt rõ rệt.
 if(rms<Math.max(.008,noiseFloor*2.8)){
-noiseFloor=noiseFloor*.96+rms*.04;
-lastRms=rms;
-if(now>chordCaptureUntil){chordFrames=0;chroma.fill(0);out.textContent="Chưa đúng hợp âm. Hãy giữ cách bấm và thử gảy lại nhé."; }
+noiseFloor=noiseFloor*.96+rms*.04;lastRms=rms;
+if(now>chordCaptureUntil){chordFrames=0;chroma.fill(0);out.textContent="Đang lắng nghe… hãy bấm hợp âm và quạt một lần thật rõ."}
 return;
 }
 const attack=rms>Math.max(.014,noiseFloor*4.2)&&rms>Math.max(lastRms*1.28,noiseFloor*4.2);
 if(attack)chordCaptureUntil=now+850;
 lastRms=lastRms*.65+rms*.35;
-if(now>chordCaptureUntil){
-noiseFloor=noiseFloor*.98+rms*.02;
-out.textContent="Có âm thanh nhưng chưa phát hiện cú gảy đàn rõ. Hãy gảy mạnh và dứt khoát hơn.";
-return;
-}
+if(now>chordCaptureUntil){noiseFloor=noiseFloor*.98+rms*.02;out.textContent="Có âm thanh nhưng chưa phát hiện cú gảy đàn rõ. Hãy gảy mạnh và dứt khoát hơn.";return}
 const db=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(db);
 const binHz=ctx.sampleRate/an.fftSize,lo=Math.max(1,Math.floor(78/binHz)),hi=Math.min(db.length-2,Math.ceil(1200/binHz));
 let peak=-120;for(let i=lo;i<=hi;i++)if(db[i]>peak)peak=db[i];
@@ -438,14 +507,14 @@ chordFrames++;
 if(chordFrames<3){out.textContent="Đã bắt được tiếng gảy, đang xác nhận cao độ…";return}
 const P=chordPcs(mc),lit=new Set(P.filter(p=>chroma[p]>.42));
 const missing=P.filter(p=>!lit.has(p));
-if(missing.length){out.textContent="Chưa đúng hợp âm. Hãy tiếp tục thử lại; khi đúng, hệ thống sẽ tự đánh dấu.";}
-else {chordLocked=true;chordSuccessPlayed=false;$("#nc").innerHTML=chipsHTML(mc,new Set(P));out.innerHTML='<span style="display:inline-flex;align-items:center;gap:9px;color:#16834a;font-weight:750"><span aria-hidden="true" style="display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#dcfce7;color:#16834a;font-size:18px">✓</span> Bạn đã làm đúng! Hợp âm '+mc+' chính xác 🎉</span>';playCorrectSound();}
+if(missing.length){out.textContent="Chưa đúng hợp âm. Hãy tiếp tục thử lại; khi đúng, hệ thống sẽ tự đánh dấu."}
+else{chordLocked=true;chordSuccessPlayed=false;$("#nc").innerHTML=chipsHTML(mc,new Set(P));out.innerHTML='<span style="display:inline-flex;align-items:center;gap:9px;color:#16834a;font-weight:700"><span aria-hidden="true" style="display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#dcfce7;color:#16834a;font-size:18px">✓</span> Bạn đã làm đúng! Hợp âm '+mc+' chính xác 🎉</span>';playCorrectSound()}
 }
 
 document.addEventListener("click",e=>{const t=e.target;
-if(t.closest("#micSeg")&&t.dataset.m){stopMic();mm=t.dataset.m;micRender()}
+const mb=t.closest("#micSeg button");if(mb){stopMic();mm=mb.dataset.m;micRender()}
 if(t.id=="mgo"){timer?stopMic():startMic()}});
-document.addEventListener("change",e=>{if(e.target.id=="mcs"){mc=e.target.value;chordSuccessPlayed=false;chordLocked=false;chordFrames=0;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc);$("#micFingering").innerHTML=micFingeringHTML(mc);const status=$("#ch");if(status)status.textContent="Đang luyện hợp âm "+mc+". Bấm theo sơ đồ bên phải rồi quạt một lần thật rõ."}});
+document.addEventListener("change",e=>{if(e.target.id=="mcs"){mc=e.target.value;chordSuccessPlayed=false;chordLocked=false;chordFrames=0;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc);$("#micFingering").innerHTML=micFingeringHTML(mc);const s=$("#ch");if(s)s.textContent="Đang luyện hợp âm "+mc+". Bấm theo sơ đồ bên cạnh rồi quạt một lần thật rõ."}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMic()});
 micRender();
 addEventListener("hashchange",()=>route(true));renderStyle();route();
