@@ -138,6 +138,19 @@ section{display:none;opacity:0;transform:translateY(8px)}
 section.on{display:block;opacity:1;transform:translateY(0);animation:sectionIn .32s cubic-bezier(.2,.7,.25,1) both}
 nav button[aria-current=true]{transition:background .22s ease,color .22s ease,box-shadow .22s ease}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}section.on{animation:none}}
+/* Chord practice: controls on the left, visual fingering guide on the right */
+.mic-check-layout{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(300px,1.15fr);gap:26px;align-items:stretch}
+.mic-check-controls{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.mic-fingering{min-width:0;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;justify-content:center}
+.mic-fingering-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mic-fingering .chord{display:flex;flex-direction:column;align-items:center;margin:8px auto}
+.mic-fingering .chord svg{width:min(100%,190px);height:auto}
+.mic-fingering .nm{font-size:1.5rem}
+.mic-fingering p{margin:5px 0}
+.mic-fingering .finger-note{padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.mic-fingering .finger-note b{color:var(--pine)}
+@media(max-width:700px){.mic-check-layout{grid-template-columns:1fr;gap:16px}.mic-fingering{padding:16px}.mic-fingering .chord svg{width:150px}}
+
 
 </style>
 </head>
@@ -305,8 +318,9 @@ const LET=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],SOL=[
 const TG=[[82.41,"Dây 6 · Mi"],[110,"Dây 5 · La"],[146.83,"Dây 4 · Rê"],[196,"Dây 3 · Sol"],[246.94,"Dây 2 · Si"],[329.63,"Dây 1 · Mi"]];
 function chordPcs(n){return [...new Set(CH[n].f.map((f,i)=>f<0?-1:(OPEN[i]+f)%12).filter(x=>x>=0))]}
 function chipsHTML(n,lit){return chordPcs(n).map(p=>`<span class="nt ${lit&&lit.has(p)?"on":""}">${LET[p]} · ${SOL[p]}</span>`).join("")}
+function micFingeringHTML(n){const c=CH[n];return `<div class="mic-fingering-head"><h3 style="margin:0">Cách bấm hợp âm ${n}</h3><span class="tag">Sơ đồ cần đàn</span></div><div class="chord"><div class="nm">${n}</div>${diagram(n)}</div><div class="finger-note"><b>Đặt ngón:</b> ${c.g}</div><p><b>Dây bắt đầu:</b> dây ${c.s}, sau đó đánh các dây được phép trong sơ đồ.</p><p class="mute" style="font-size:.86rem">○ Dây buông &nbsp; · &nbsp; × Không đánh &nbsp; · &nbsp; ● Vị trí bấm ngón</p>`}
 function micRender(){const t=mm=="tuner";
-$("#micBody").innerHTML=(t?`<div class="big" id="tn">–</div><div class="mute" id="tl" style="text-align:center">Gảy một dây buông</div><div class="meter"><b id="nd"></b></div><p id="th" class="mute" aria-live="polite">Bật micro rồi gảy từng dây buông. Kim ở giữa là dây đã đúng tông.</p>`:`<div class="chips">${sel("mcs",Object.keys(CH).map(k=>[k,"Hợp âm "+k]),mc)}</div><div class="chips" id="nc">${chipsHTML(mc)}</div><p id="ch" class="mute" aria-live="polite">Bấm hợp âm, bật micro rồi quạt một lần thật rõ. Trang sẽ báo nốt nào chưa nghe thấy.</p>`)+`<button class="go" id="mgo">Bật micro</button>`;
+$("#micBody").innerHTML=t?`<div class="big" id="tn">–</div><div class="mute" id="tl" style="text-align:center">Gảy một dây buông</div><div class="meter"><b id="nd"></b></div><p id="th" class="mute" aria-live="polite">Bật micro rồi gảy từng dây buông. Kim ở giữa là dây đã đúng tông.</p><button class="go" id="mgo">Bật micro</button>`:`<div class="mic-check-layout"><div class="mic-check-controls"><h3 style="margin:0 0 10px">Chọn hợp âm cần luyện</h3><div class="chips">${sel("mcs",Object.keys(CH).map(k=>[k,"Hợp âm "+k]),mc)}</div><div class="chips" id="nc">${chipsHTML(mc)}</div><p id="ch" class="mute" aria-live="polite">Bấm hợp âm theo sơ đồ bên phải, bật micro rồi quạt một lần thật rõ. Trang sẽ báo nốt nào chưa nghe thấy.</p><button class="go" id="mgo">Bật micro</button></div><div id="micFingering">${micFingeringHTML(mc)}</div></div>`;
 document.querySelectorAll("#micSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==mm))}
 function say(m){const e=$("#th")||$("#ch");if(e)e.textContent=m}
 async function startMic(){
@@ -339,7 +353,7 @@ o.textContent=miss.length?"Chưa nghe rõ nốt "+miss.map(p=>LET[p]).join(", ")
 document.addEventListener("click",e=>{const t=e.target;
 if(t.closest("#micSeg")&&t.dataset.m){stopMic();mm=t.dataset.m;micRender()}
 if(t.id=="mgo"){timer?stopMic():startMic()}});
-document.addEventListener("change",e=>{if(e.target.id=="mcs"){mc=e.target.value;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc)}});
+document.addEventListener("change",e=>{if(e.target.id=="mcs"){mc=e.target.value;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc);$("#micFingering").innerHTML=micFingeringHTML(mc);const status=$("#ch");if(status)status.textContent="Đang luyện hợp âm "+mc+". Bấm theo sơ đồ bên phải rồi quạt một lần thật rõ."}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMic()});
 micRender();
 addEventListener("hashchange",()=>route(true));renderStyle();route();
