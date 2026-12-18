@@ -50,12 +50,32 @@ pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);p
 .song{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;max-width:560px}dt{font-weight:700}dd{margin:0}
 svg text{fill:var(--ink)}svg .l{stroke:var(--ink)}svg .dot{fill:var(--pine)}
+nav{display:flex;gap:6px;flex-wrap:wrap}nav button i{display:none;font-style:normal}nav .sm{display:none}
+.big{font:800 4rem/1 "Bricolage Grotesque",sans-serif;text-align:center;margin:10px 0}
+.meter{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--soft) 0 45%,var(--pine) 45% 55%,var(--soft) 55%);margin:18px 0}
+.meter b{position:absolute;top:-5px;left:50%;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:var(--brass);transition:left .12s}
+.go{font:inherit;font-weight:700;background:var(--brass);color:#16231f;border:0;border-radius:10px;padding:12px 22px;cursor:pointer;min-height:48px}
+.nt{padding:6px 14px;border:1px solid var(--line);border-radius:8px;font-weight:700}.nt.on{background:var(--pine);color:var(--bg);border-color:var(--pine)}
+@media (max-width:640px){
+header .bar{padding:8px 14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));gap:2px;flex-wrap:nowrap}
+nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 2px;min-height:52px;border-radius:10px}
+nav button i{display:block;font-size:20px;line-height:1}nav .lg{display:none}nav .sm{display:inline}
+nav button[aria-current=true]{background:var(--soft);color:var(--pine);border:0}
+main{padding:18px 14px calc(96px + env(safe-area-inset-bottom,0px))}
+h1{font-size:1.65rem}h2{font-size:1.3rem}.card{padding:14px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#songGrid{grid-template-columns:1fr}
+.str span{width:112px;font-size:.85rem}
+.strum{gap:3px}.strum b{font-size:1.25rem}
+pre{font-size:11.5px;padding:10px}
+select,.seg button,.chips button{min-height:44px;font-size:16px}.seg button{flex:1}
+.chord svg{width:104px}dl{grid-template-columns:1fr}dt{margin-top:6px}.big{font-size:3.2rem}}
 </style>
 </head>
 <body>
 <header><div class="bar"><div class="logo">🎸 Học guitar đệm hát</div>
-<nav id="nav" style="display:flex;gap:6px;flex-wrap:wrap">
-<button data-go="nhac-ly">Nhạc lý cơ bản</button><button data-go="cach-danh">Cách đánh</button><button data-go="hop-am">Hợp âm</button><button data-go="bai-hat">Bài hát</button></nav></div></header>
+<nav id="nav">
+<button data-go="nhac-ly"><i>🎼</i><span class="lg">Nhạc lý cơ bản</span><span class="sm">Nhạc lý</span></button><button data-go="cach-danh"><i>🖐️</i>Cách đánh</button><button data-go="hop-am"><i>🎵</i>Hợp âm</button><button data-go="bai-hat"><i>📖</i>Bài hát</button><button data-go="luyen-tap"><i>🎤</i>Micro</button></nav></div></header>
 <main>
 
 <section id="nhac-ly">
@@ -98,6 +118,11 @@ svg text{fill:var(--ink)}svg .l{stroke:var(--ink)}svg .dot{fill:var(--pine)}
 <section id="bai-hat"><h1>Bài hát</h1>
 <p>Chọn một bài để xem hợp âm, kiểu quạt và kiểu fingerpicking đi kèm.</p>
 <div class="grid" id="songGrid"></div><div id="songView"></div></section>
+
+<section id="luyen-tap"><h1>Luyện tập với micro</h1>
+<p>Trang dùng micro điện thoại hoặc máy tính để nghe đàn acoustic của bạn. Âm thanh được xử lý ngay trên máy, không gửi đi đâu. Lần đầu, trình duyệt sẽ hỏi quyền micro, bạn bấm Cho phép.</p>
+<div class="seg" id="micSeg"><button data-m="tuner">Lên dây</button><button data-m="check">Kiểm tra hợp âm</button></div>
+<div class="card" id="micBody"></div></section>
 </main>
 
 <script>
@@ -196,7 +221,50 @@ const sc=t.closest("[data-s]");if(sc)showSong(+sc.dataset.s)});
 document.addEventListener("change",e=>{if(e.target.id=="qc"){pc=e.target.value;renderStyle()}});
 function route(){let h=location.hash.slice(1);if(!document.getElementById(h)||h=="")h="nhac-ly";
 document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==h));
-document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go==h));scrollTo(0,0)}
+document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go==h));scrollTo(0,0);if(h!="luyen-tap")stopMic()}
+// ===== MICRO =====
+let mm="tuner",mc="Am",ctx=null,stream=null,an=null,timer=null,chroma=new Float32Array(12);
+const LET=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],SOL=["Đô","Đô♯","Rê","Rê♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"],OPEN=[40,45,50,55,59,64];
+const TG=[[82.41,"Dây 6 · Mi"],[110,"Dây 5 · La"],[146.83,"Dây 4 · Rê"],[196,"Dây 3 · Sol"],[246.94,"Dây 2 · Si"],[329.63,"Dây 1 · Mi"]];
+function chordPcs(n){return [...new Set(CH[n].f.map((f,i)=>f<0?-1:(OPEN[i]+f)%12).filter(x=>x>=0))]}
+function chipsHTML(n,lit){return chordPcs(n).map(p=>`<span class="nt ${lit&&lit.has(p)?"on":""}">${LET[p]} · ${SOL[p]}</span>`).join("")}
+function micRender(){const t=mm=="tuner";
+$("#micBody").innerHTML=(t?`<div class="big" id="tn">–</div><div class="mute" id="tl" style="text-align:center">Gảy một dây buông</div><div class="meter"><b id="nd"></b></div><p id="th" class="mute" aria-live="polite">Bật micro rồi gảy từng dây buông. Kim ở giữa là dây đã đúng tông.</p>`:`<div class="chips">${sel("mcs",Object.keys(CH).map(k=>[k,"Hợp âm "+k]),mc)}</div><div class="chips" id="nc">${chipsHTML(mc)}</div><p id="ch" class="mute" aria-live="polite">Bấm hợp âm, bật micro rồi quạt một lần thật rõ. Trang sẽ báo nốt nào chưa nghe thấy.</p>`)+`<button class="go" id="mgo">Bật micro</button>`;
+document.querySelectorAll("#micSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m==mm))}
+function say(m){const e=$("#th")||$("#ch");if(e)e.textContent=m}
+async function startMic(){
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Trình duyệt không hỗ trợ micro, hoặc trang chưa chạy bằng https.");return}
+try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){say("Chưa có quyền micro. Hãy bấm biểu tượng ổ khóa cạnh địa chỉ trang, bật Micro rồi tải lại trang.");return}
+ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.resume)await ctx.resume();
+an=ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;ctx.createMediaStreamSource(stream).connect(an);
+chroma.fill(0);const g=$("#mgo");if(g)g.textContent="Tắt micro";timer=setInterval(mm=="tuner"?tick1:tick2,100)}
+function stopMic(){if(timer)clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(ctx)ctx.close();ctx=null;an=null;const g=$("#mgo");if(g)g.textContent="Bật micro"}
+function pitch(b,sr){const n=b.length;let e=0;for(let i=0;i<n;i++)e+=b[i]*b[i];if(Math.sqrt(e/n)<.012)return -1;
+const lo=Math.floor(sr/400),hi=Math.floor(sr/70),m=n-hi-2,c=new Float32Array(hi+2);let best=0;
+for(let l=lo;l<=hi+1;l++){let s=0;for(let i=0;i<m;i++)s+=b[i]*b[i+l];c[l]=s;if(s>best)best=s}
+if(best<=0)return -1;let l;for(l=lo+1;l<hi;l++)if(c[l]>=c[l-1]&&c[l]>=c[l+1]&&c[l]>=.9*best)break;
+if(l>=hi)return -1;const a=c[l-1],b2=c[l],d=a-2*b2+c[l+1],sh=d?.5*(a-c[l+1])/d:0;return sr/(l+sh)}
+function tick1(){if(!an||!$("#tn"))return;const b=new Float32Array(8192);an.getFloatTimeDomainData(b);const f=pitch(b.subarray(0,4096),ctx.sampleRate);if(f<0)return;
+let bi=0,bc=1e9;TG.forEach((t,i)=>{const c=1200*Math.log2(f/t[0]);if(Math.abs(c)<Math.abs(bc)){bc=c;bi=i}});
+const mi=Math.round(69+12*Math.log2(f/440)),pn=(mi%12+12)%12;$("#tn").textContent=LET[pn]+" · "+SOL[pn];
+if(Math.abs(bc)>600){$("#tl").textContent="Chưa khớp dây nào, hãy gảy một dây buông";return}
+const r=Math.round(bc);$("#tl").textContent=TG[bi][1]+" (lệch "+(r>0?"+":"")+r+" cent)";
+$("#nd").style.left=(50+Math.max(-50,Math.min(50,bc))*.9)+"%";
+$("#th").textContent=Math.abs(bc)<6?"Đúng tông rồi!":bc<0?"Hơi thấp: vặn chốt lên từ từ, siết dây căng hơn.":"Hơi cao: vặn chốt xuống từ từ, nới dây ra."}
+function tick2(){if(!an||!$("#ch"))return;const d=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(d);
+const br=ctx.sampleRate/an.fftSize,i0=Math.ceil(75/br),i1=Math.floor(1200/br);let mx=-200;for(let i=i0;i<i1;i++)if(d[i]>mx)mx=d[i];
+const o=$("#ch");if(mx<-70){o.textContent="Chưa nghe thấy tiếng đàn. Hãy quạt một lần thật rõ.";return}
+const cr=new Float32Array(12);for(let i=i0;i<i1;i++)if(d[i]>mx-30){const a=Math.pow(10,d[i]/20),m=Math.round(69+12*Math.log2(i*br/440));cr[(m%12+12)%12]+=a*a}
+for(let k=0;k<12;k++)chroma[k]=.5*chroma[k]+.5*cr[k];
+const P=chordPcs(mc),tot=chroma.reduce((a,b)=>a+b,0),mxc=Math.max(...chroma),lit=new Set(P.filter(p=>chroma[p]>=.12*mxc)),share=P.reduce((a,p)=>a+chroma[p],0)/tot;
+$("#nc").innerHTML=chipsHTML(mc,lit);const miss=P.filter(p=>!lit.has(p));
+o.textContent=miss.length?"Chưa nghe rõ nốt "+miss.map(p=>LET[p]).join(", ")+". Kiểm tra ngón bấm có đè sát phím không, và có chạm dây bên cạnh không.":share<.65?"Đủ nốt nhưng còn tiếng lạ. Có thể bạn đang đánh cả dây không thuộc hợp âm.":"Chuẩn rồi! Hợp âm "+mc+" nghe rất ổn."}
+document.addEventListener("click",e=>{const t=e.target;
+if(t.closest("#micSeg")&&t.dataset.m){stopMic();mm=t.dataset.m;micRender()}
+if(t.id=="mgo"){timer?stopMic():startMic()}});
+document.addEventListener("change",e=>{if(e.target.id=="mcs"){mc=e.target.value;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMic()});
+micRender();
 addEventListener("hashchange",route);renderStyle();route();
 </script>
 </body>
