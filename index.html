@@ -313,7 +313,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 window.scrollTo({top:0,behavior:smooth&&!reduce?"smooth":"instant"});
 if(h!="luyen-tap")stopMic()}
 // ===== MICRO =====
-let mm="tuner",mc="Am",ctx=null,stream=null,an=null,timer=null,chroma=new Float32Array(12);
+let mm="tuner",mc="Am",ctx=null,stream=null,an=null,timer=null,chroma=new Float32Array(12),noiseFloor=.002,lastRms=0,chordCaptureUntil=0,chordFrames=0;
 const LET=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],SOL=["Đô","Đô♯","Rê","Rê♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"],OPEN=[40,45,50,55,59,64];
 const TG=[[82.41,"Dây 6 · Mi"],[110,"Dây 5 · La"],[146.83,"Dây 4 · Rê"],[196,"Dây 3 · Sol"],[246.94,"Dây 2 · Si"],[329.63,"Dây 1 · Mi"]];
 function chordPcs(n){return [...new Set(CH[n].f.map((f,i)=>f<0?-1:(OPEN[i]+f)%12).filter(x=>x>=0))]}
@@ -328,7 +328,7 @@ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Trình du
 try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){say("Chưa có quyền micro. Hãy bấm biểu tượng ổ khóa cạnh địa chỉ trang, bật Micro rồi tải lại trang.");return}
 ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.resume)await ctx.resume();
 an=ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;ctx.createMediaStreamSource(stream).connect(an);
-chroma.fill(0);tunerHistory=[];const g=$("#mgo");if(g)g.textContent="Tắt micro";timer=setInterval(mm=="tuner"?tick1:tick2,100)}
+chroma.fill(0);noiseFloor=.002;lastRms=0;chordCaptureUntil=0;chordFrames=0;tunerHistory=[];const g=$("#mgo");if(g)g.textContent="Tắt micro";timer=setInterval(mm=="tuner"?tick1:tick2,50)}
 function stopMic(){if(timer)clearInterval(timer);timer=null;tunerHistory=[];if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(ctx)ctx.close();ctx=null;an=null;const g=$("#mgo");if(g)g.textContent="Bật micro"}
 // Ước lượng cao độ bằng YIN: ổn định hơn tự tương quan đơn giản, giảm nhầm quãng tám.
 function pitch(buffer,sr){
@@ -365,33 +365,51 @@ $("#th").textContent=Math.abs(bc)<5?"Dây đã đúng tông!":bc<0?"Dây hơi th
 // Chấm điểm nốt theo tần số cơ bản và các họa âm, thay vì làm tròn từng bin FFT thành nốt.
 function tick2(){
 if(!an||!$("#ch"))return;
+const out=$("#ch"),wave=new Float32Array(an.fftSize);an.getFloatTimeDomainData(wave);
+let sum=0;for(let i=0;i<wave.length;i++)sum+=wave[i]*wave[i];
+const rms=Math.sqrt(sum/wave.length),now=performance.now();
+// Ước lượng nền chậm khi yên lặng. Chỉ mở cửa nhận diện khi có cú gảy/quạt rõ rệt.
+if(rms<Math.max(.008,noiseFloor*2.8)){
+noiseFloor=noiseFloor*.96+rms*.04;
+lastRms=rms;
+if(now>chordCaptureUntil){chordFrames=0;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc);out.textContent="Đang chờ tiếng đàn… Hãy gảy/quạt hợp âm một lần rõ ràng."; }
+return;
+}
+const attack=rms>Math.max(.014,noiseFloor*4.2)&&rms>Math.max(lastRms*1.28,noiseFloor*4.2);
+if(attack)chordCaptureUntil=now+850;
+lastRms=lastRms*.65+rms*.35;
+if(now>chordCaptureUntil){
+noiseFloor=noiseFloor*.98+rms*.02;
+out.textContent="Có âm thanh nhưng chưa phát hiện cú gảy đàn rõ. Hãy gảy mạnh và dứt khoát hơn.";
+return;
+}
 const db=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(db);
-const binHz=ctx.sampleRate/an.fftSize,lo=Math.max(1,Math.floor(70/binHz)),hi=Math.min(db.length-2,Math.ceil(1400/binHz));
+const binHz=ctx.sampleRate/an.fftSize,lo=Math.max(1,Math.floor(78/binHz)),hi=Math.min(db.length-2,Math.ceil(1200/binHz));
 let peak=-120;for(let i=lo;i<=hi;i++)if(db[i]>peak)peak=db[i];
-const out=$("#ch");if(peak<-78){out.textContent="Chưa nghe rõ tiếng đàn. Đưa đàn gần micro và gảy/quạt một lần dứt khoát.";return}
-const noteScore=new Float32Array(12);
+if(peak<-48){out.textContent="Đã phát hiện tiếng động, nhưng chưa đủ đặc trưng để nhận diện nốt đàn.";return}
+const scores=new Float32Array(12);
 for(let midi=40;midi<=84;midi++){
-const fundamental=440*Math.pow(2,(midi-69)/12);let score=0;
-for(let h=1;h<=5;h++){
-const hz=fundamental*h;if(hz>1400)break;
+const f=440*Math.pow(2,(midi-69)/12);let score=0,harmonics=0;
+for(let h=1;h<=6;h++){
+const hz=f*h;if(hz>1200)break;
 const k=Math.round(hz/binHz);let local=-120;
-for(let j=Math.max(lo,k-1);j<=Math.min(hi,k+1);j++)if(db[j]>local)local=db[j];
-const relative=Math.max(0,Math.min(1,(local-(peak-42))/42));
-score+=relative/h;
+for(let j=Math.max(lo,k-1);j<=Math.min(hi,k+1);j++)local=Math.max(local,db[j]);
+if(local>peak-28){score+=(Math.pow(10,(local-peak)/20))/h;harmonics++}
 }
-noteScore[midi%12]+=score;
+if(harmonics>=2)scores[midi%12]+=score;
 }
-const total=noteScore.reduce((a,b)=>a+b,0),max=Math.max(...noteScore);
-if(!max){out.textContent="Chưa phân tích được cao độ. Hãy thử gảy lại rõ hơn.";return}
-for(let k=0;k<12;k++)chroma[k]=.65*chroma[k]+.35*(noteScore[k]/max);
-const P=chordPcs(mc),ranked=[...P].sort((a,b)=>chroma[b]-chroma[a]);
-const lit=new Set(P.filter(p=>chroma[p]>=.30));
+const max=Math.max(...scores);
+if(max<.12){out.textContent="Tiếng vừa thu chưa có đủ họa âm giống dây đàn. Hãy thử gảy gần micro hơn.";return}
+for(let k=0;k<12;k++)chroma[k]=chroma[k]*.45+(scores[k]/max)*.55;
+chordFrames++;
+if(chordFrames<3){out.textContent="Đã bắt được tiếng gảy, đang xác nhận cao độ…";return}
+const P=chordPcs(mc),lit=new Set(P.filter(p=>chroma[p]>.42));
 $("#nc").innerHTML=chipsHTML(mc,lit);
-const missing=P.filter(p=>!lit.has(p)),extra=LET.filter((_,p)=>!P.includes(p)&&chroma[p]>.48);
-const coverage=P.length?P.filter(p=>lit.has(p)).length/P.length:0;
-if(missing.length)out.textContent="Chưa nhận diện rõ: "+missing.map(p=>LET[p]).join(", ")+". Giữ hợp âm, gảy chậm và để từng dây ngân rõ.";
-else if(extra.length)out.textContent="Đã nghe đủ nốt của "+mc+", nhưng còn âm ngoài hợp âm ("+extra.join(", ")+"). Kiểm tra dây bị chạm hoặc dây không nên đánh.";
-else if(coverage===1)out.textContent="Đã nhận diện đủ các nốt "+P.map(p=>LET[p]).join(", ")+" của hợp âm "+mc+". Hãy thử gảy lại để kiểm tra độ ổn định.";
+const missing=P.filter(p=>!lit.has(p));
+const extras=LET.filter((_,p)=>!P.includes(p)&&chroma[p]>.62);
+if(missing.length)out.textContent="Chưa xác nhận đủ nốt "+missing.map(p=>LET[p]).join(", ")+". Giữ hợp âm và quạt/gảy lại rõ từng dây.";
+else if(extras.length)out.textContent="Có tín hiệu ngoài hợp âm ("+extras.join(", ")+"). Có thể tạp âm hoặc dây không thuộc hợp âm đang vang.";
+else out.textContent="Đã nhận diện được các nốt "+P.map(p=>LET[p]).join(", ")+" của "+mc+".";
 }
 
 document.addEventListener("click",e=>{const t=e.target;
