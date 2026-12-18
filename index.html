@@ -131,6 +131,14 @@ dl{gap:8px 18px}dt{color:var(--ink)}dd{color:var(--mute)}
 @media(max-width:640px){nav{background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 -8px 24px rgba(20,45,32,.08)}nav button{border-radius:10px}nav button[aria-current=true]{background:var(--soft);color:var(--pine)}main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* Smooth and accessible section navigation */
+html{scroll-behavior:smooth}
+section{display:none;opacity:0;transform:translateY(8px)}
+section.on{display:block;opacity:1;transform:translateY(0);animation:sectionIn .32s cubic-bezier(.2,.7,.25,1) both}
+nav button[aria-current=true]{transition:background .22s ease,color .22s ease,box-shadow .22s ease}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}section.on{animation:none}}
+
 </style>
 </head>
 <body>
@@ -278,15 +286,19 @@ $("#demoChord").innerHTML=chordCard("Am",0).replace('class="card chord"','');
 $("#chordGrid").innerHTML=Object.keys(CH).map(k=>chordCard(k,1)).join("");
 $("#songGrid").innerHTML=SONGS.map((s,i)=>`<button class="card song" data-s="${i}"><b>${s.t}</b><br><span class="mute">${s.a}</span><br><span class="tag">Tông ${s.k}</span><span class="tag">${s.lv}</span><div class="mute" style="font-size:.88rem;margin-top:6px">${s.p.join(" – ")}</div></button>`).join("");
 document.addEventListener("click",e=>{const t=e.target;
-if(t.dataset.go){location.hash=t.dataset.go}
+const go=t.closest("[data-go]");
+if(go){const target=go.dataset.go;if(location.hash==="#"+target)route(true);else location.hash=target}
 if(t.dataset.st){st=t.dataset.st;renderStyle()}
-if(t.closest("#qp")&&t.dataset.i){ps=+t.dataset.i;renderStyle()}
-if(t.closest("#fpp")&&t.dataset.i){pf=+t.dataset.i;renderStyle()}
+if(t.closest("#qp")&&t.dataset.i!==undefined){ps=+t.dataset.i;renderStyle()}
+if(t.closest("#fpp")&&t.dataset.i!==undefined){pf=+t.dataset.i;renderStyle()}
 const sc=t.closest("[data-s]");if(sc)showSong(+sc.dataset.s)});
 document.addEventListener("change",e=>{if(e.target.id=="qc"){pc=e.target.value;renderStyle()}});
-function route(){let h=location.hash.slice(1);if(!document.getElementById(h)||h=="")h="nhac-ly";
+function route(smooth=false){let h=location.hash.slice(1);if(!document.getElementById(h)||h=="")h="nhac-ly";
 document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==h));
-document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go==h));scrollTo(0,0);if(h!="luyen-tap")stopMic()}
+document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go==h));
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+window.scrollTo({top:0,behavior:smooth&&!reduce?"smooth":"instant"});
+if(h!="luyen-tap")stopMic()}
 // ===== MICRO =====
 let mm="tuner",mc="Am",ctx=null,stream=null,an=null,timer=null,chroma=new Float32Array(12);
 const LET=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"],SOL=["Đô","Đô♯","Rê","Rê♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"],OPEN=[40,45,50,55,59,64];
