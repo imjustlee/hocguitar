@@ -328,28 +328,72 @@ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){say("Trình du
 try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){say("Chưa có quyền micro. Hãy bấm biểu tượng ổ khóa cạnh địa chỉ trang, bật Micro rồi tải lại trang.");return}
 ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.resume)await ctx.resume();
 an=ctx.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;ctx.createMediaStreamSource(stream).connect(an);
-chroma.fill(0);const g=$("#mgo");if(g)g.textContent="Tắt micro";timer=setInterval(mm=="tuner"?tick1:tick2,100)}
-function stopMic(){if(timer)clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(ctx)ctx.close();ctx=null;an=null;const g=$("#mgo");if(g)g.textContent="Bật micro"}
-function pitch(b,sr){const n=b.length;let e=0;for(let i=0;i<n;i++)e+=b[i]*b[i];if(Math.sqrt(e/n)<.012)return -1;
-const lo=Math.floor(sr/400),hi=Math.floor(sr/70),m=n-hi-2,c=new Float32Array(hi+2);let best=0;
-for(let l=lo;l<=hi+1;l++){let s=0;for(let i=0;i<m;i++)s+=b[i]*b[i+l];c[l]=s;if(s>best)best=s}
-if(best<=0)return -1;let l;for(l=lo+1;l<hi;l++)if(c[l]>=c[l-1]&&c[l]>=c[l+1]&&c[l]>=.9*best)break;
-if(l>=hi)return -1;const a=c[l-1],b2=c[l],d=a-2*b2+c[l+1],sh=d?.5*(a-c[l+1])/d:0;return sr/(l+sh)}
-function tick1(){if(!an||!$("#tn"))return;const b=new Float32Array(8192);an.getFloatTimeDomainData(b);const f=pitch(b.subarray(0,4096),ctx.sampleRate);if(f<0)return;
-let bi=0,bc=1e9;TG.forEach((t,i)=>{const c=1200*Math.log2(f/t[0]);if(Math.abs(c)<Math.abs(bc)){bc=c;bi=i}});
-const mi=Math.round(69+12*Math.log2(f/440)),pn=(mi%12+12)%12;$("#tn").textContent=LET[pn]+" · "+SOL[pn];
-if(Math.abs(bc)>600){$("#tl").textContent="Chưa khớp dây nào, hãy gảy một dây buông";return}
-const r=Math.round(bc);$("#tl").textContent=TG[bi][1]+" (lệch "+(r>0?"+":"")+r+" cent)";
+chroma.fill(0);tunerHistory=[];const g=$("#mgo");if(g)g.textContent="Tắt micro";timer=setInterval(mm=="tuner"?tick1:tick2,100)}
+function stopMic(){if(timer)clearInterval(timer);timer=null;tunerHistory=[];if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(ctx)ctx.close();ctx=null;an=null;const g=$("#mgo");if(g)g.textContent="Bật micro"}
+// Ước lượng cao độ bằng YIN: ổn định hơn tự tương quan đơn giản, giảm nhầm quãng tám.
+function pitch(buffer,sr){
+const n=buffer.length;let energy=0;for(let i=0;i<n;i++)energy+=buffer[i]*buffer[i];
+if(Math.sqrt(energy/n)<.006)return -1;
+const tauMin=Math.max(2,Math.floor(sr/420)),tauMax=Math.min(Math.floor(sr/65),Math.floor(n/2));
+const diff=new Float32Array(tauMax+1),cmnd=new Float32Array(tauMax+1);
+for(let tau=tauMin;tau<=tauMax;tau++){let sum=0;for(let i=0;i<n-tau;i++){const v=buffer[i]-buffer[i+tau];sum+=v*v}diff[tau]=sum}
+cmnd[0]=1;let running=0;
+for(let tau=1;tau<=tauMax;tau++){running+=diff[tau];cmnd[tau]=running?diff[tau]*tau/running:1}
+let chosen=-1;
+for(let tau=tauMin;tau<=tauMax;tau++){if(cmnd[tau]<.16){while(tau+1<=tauMax&&cmnd[tau+1]<cmnd[tau])tau++;chosen=tau;break}}
+if(chosen<0){let best=1;for(let tau=tauMin;tau<=tauMax;tau++)if(cmnd[tau]<best){best=cmnd[tau];chosen=tau}if(best>.28)return -1}
+const a=cmnd[chosen-1]||cmnd[chosen],b=cmnd[chosen],d=cmnd[chosen+1]||b,den=a-2*b+d;
+const shift=Math.abs(den)>.00001?.5*(a-d)/den:0;
+return sr/(chosen+Math.max(-.5,Math.min(.5,shift)));
+}
+let tunerHistory=[];
+function tick1(){
+if(!an||!$("#tn"))return;
+const b=new Float32Array(an.fftSize);an.getFloatTimeDomainData(b);
+const f=pitch(b,ctx.sampleRate);if(f<0){$("#tl").textContent="Gảy một dây riêng lẻ, rõ và đều";return}
+tunerHistory.push(f);if(tunerHistory.length>5)tunerHistory.shift();
+const sorted=[...tunerHistory].sort((a,b)=>a-b),stable=sorted[Math.floor(sorted.length/2)];
+let bi=0,bc=Infinity;TG.forEach((t,i)=>{const cents=1200*Math.log2(stable/t[0]);if(Math.abs(cents)<Math.abs(bc)){bc=cents;bi=i}});
+const midi=69+12*Math.log2(stable/440),note=Math.round(midi),pn=(note%12+12)%12;
+$("#tn").textContent=LET[pn]+" · "+SOL[pn];
+if(Math.abs(bc)>500){$("#tl").textContent="Âm đang nghe không khớp dây buông guitar. Hãy gảy riêng một dây.";$("#th").textContent="Đang nghe khoảng "+stable.toFixed(1)+" Hz. Chọn đúng dây và gảy lại.";return}
+const cents=Math.round(bc),target=TG[bi][1];
+$("#tl").textContent=target+" · lệch "+(cents>0?"+":"")+cents+" cent";
 $("#nd").style.left=(50+Math.max(-50,Math.min(50,bc))*.9)+"%";
-$("#th").textContent=Math.abs(bc)<6?"Đúng tông rồi!":bc<0?"Hơi thấp: vặn chốt lên từ từ, siết dây căng hơn.":"Hơi cao: vặn chốt xuống từ từ, nới dây ra."}
-function tick2(){if(!an||!$("#ch"))return;const d=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(d);
-const br=ctx.sampleRate/an.fftSize,i0=Math.ceil(75/br),i1=Math.floor(1200/br);let mx=-200;for(let i=i0;i<i1;i++)if(d[i]>mx)mx=d[i];
-const o=$("#ch");if(mx<-70){o.textContent="Chưa nghe thấy tiếng đàn. Hãy quạt một lần thật rõ.";return}
-const cr=new Float32Array(12);for(let i=i0;i<i1;i++)if(d[i]>mx-30){const a=Math.pow(10,d[i]/20),m=Math.round(69+12*Math.log2(i*br/440));cr[(m%12+12)%12]+=a*a}
-for(let k=0;k<12;k++)chroma[k]=.5*chroma[k]+.5*cr[k];
-const P=chordPcs(mc),tot=chroma.reduce((a,b)=>a+b,0),mxc=Math.max(...chroma),lit=new Set(P.filter(p=>chroma[p]>=.12*mxc)),share=P.reduce((a,p)=>a+chroma[p],0)/tot;
-$("#nc").innerHTML=chipsHTML(mc,lit);const miss=P.filter(p=>!lit.has(p));
-o.textContent=miss.length?"Chưa nghe rõ nốt "+miss.map(p=>LET[p]).join(", ")+". Kiểm tra ngón bấm có đè sát phím không, và có chạm dây bên cạnh không.":share<.65?"Đủ nốt nhưng còn tiếng lạ. Có thể bạn đang đánh cả dây không thuộc hợp âm.":"Chuẩn rồi! Hợp âm "+mc+" nghe rất ổn."}
+$("#th").textContent=Math.abs(bc)<5?"Dây đã đúng tông!":bc<0?"Dây hơi thấp: siết chốt thật chậm để tăng cao độ.":"Dây hơi cao: nới chốt thật chậm để hạ cao độ.";
+}
+// Chấm điểm nốt theo tần số cơ bản và các họa âm, thay vì làm tròn từng bin FFT thành nốt.
+function tick2(){
+if(!an||!$("#ch"))return;
+const db=new Float32Array(an.frequencyBinCount);an.getFloatFrequencyData(db);
+const binHz=ctx.sampleRate/an.fftSize,lo=Math.max(1,Math.floor(70/binHz)),hi=Math.min(db.length-2,Math.ceil(1400/binHz));
+let peak=-120;for(let i=lo;i<=hi;i++)if(db[i]>peak)peak=db[i];
+const out=$("#ch");if(peak<-78){out.textContent="Chưa nghe rõ tiếng đàn. Đưa đàn gần micro và gảy/quạt một lần dứt khoát.";return}
+const noteScore=new Float32Array(12);
+for(let midi=40;midi<=84;midi++){
+const fundamental=440*Math.pow(2,(midi-69)/12);let score=0;
+for(let h=1;h<=5;h++){
+const hz=fundamental*h;if(hz>1400)break;
+const k=Math.round(hz/binHz);let local=-120;
+for(let j=Math.max(lo,k-1);j<=Math.min(hi,k+1);j++)if(db[j]>local)local=db[j];
+const relative=Math.max(0,Math.min(1,(local-(peak-42))/42));
+score+=relative/h;
+}
+noteScore[midi%12]+=score;
+}
+const total=noteScore.reduce((a,b)=>a+b,0),max=Math.max(...noteScore);
+if(!max){out.textContent="Chưa phân tích được cao độ. Hãy thử gảy lại rõ hơn.";return}
+for(let k=0;k<12;k++)chroma[k]=.65*chroma[k]+.35*(noteScore[k]/max);
+const P=chordPcs(mc),ranked=[...P].sort((a,b)=>chroma[b]-chroma[a]);
+const lit=new Set(P.filter(p=>chroma[p]>=.30));
+$("#nc").innerHTML=chipsHTML(mc,lit);
+const missing=P.filter(p=>!lit.has(p)),extra=LET.filter((_,p)=>!P.includes(p)&&chroma[p]>.48);
+const coverage=P.length?P.filter(p=>lit.has(p)).length/P.length:0;
+if(missing.length)out.textContent="Chưa nhận diện rõ: "+missing.map(p=>LET[p]).join(", ")+". Giữ hợp âm, gảy chậm và để từng dây ngân rõ.";
+else if(extra.length)out.textContent="Đã nghe đủ nốt của "+mc+", nhưng còn âm ngoài hợp âm ("+extra.join(", ")+"). Kiểm tra dây bị chạm hoặc dây không nên đánh.";
+else if(coverage===1)out.textContent="Đã nhận diện đủ các nốt "+P.map(p=>LET[p]).join(", ")+" của hợp âm "+mc+". Hãy thử gảy lại để kiểm tra độ ổn định.";
+}
+
 document.addEventListener("click",e=>{const t=e.target;
 if(t.closest("#micSeg")&&t.dataset.m){stopMic();mm=t.dataset.m;micRender()}
 if(t.id=="mgo"){timer?stopMic():startMic()}});
