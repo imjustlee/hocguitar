@@ -342,7 +342,7 @@ if(t.id=="mgo"){timer?stopMic():startMic()}});
 document.addEventListener("change",e=>{if(e.target.id=="mcs"){mc=e.target.value;chroma.fill(0);$("#nc").innerHTML=chipsHTML(mc)}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMic()});
 micRender();
-addEventListener("hashchange",route);renderStyle();route();
+addEventListener("hashchange",()=>route(true));renderStyle();route();
 </script>
 </body>
 </html>
